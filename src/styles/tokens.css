@@ -1,0 +1,36 @@
+/* CS2 Companion — design tokens (fonte única de cores, espaçamentos e tipografia) */
+:root {
+  --bg: #090a0f;
+  --surface: #131520;
+  --surface-2: #1b1e2b;
+  --border: #252938;
+  --primary: #ff5722;
+  --primary-hover: #ff7043;
+  --positive: #00e676;
+  --warning: #ffb300;
+  --danger: #ff5252;
+  --text: #ffffff;
+  --text-2: #9295a5;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+
+  --font: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 160ms;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur: 0ms; } }

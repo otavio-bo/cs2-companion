@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2 Companion: o app para jogadores de Counter-Strike 2</title>
+<meta name="description" content="App desktop gratuito para Windows: configs de profissionais, gerador de miras, estatísticas de partidas, mapas e táticas e desempenho do PC para CS2.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#090A0F; --card:#131520; --card2:#1B1E2B; --pri:#FF5722; --ok:#00E676; --text:#fff; --text2:#9295A5; --border:#232636; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; text-decoration: none; }
+  .brand img { width: 34px; }
+  nav a { color: var(--text2); text-decoration: none; margin-left: 24px; font-weight: 600; }
+  nav a:hover { color: var(--text); }
+  .hero { text-align: center; padding: 72px 0 48px; background: radial-gradient(ellipse at top, rgba(255,87,34,.18), transparent 60%); }
+  .eyebrow { color: var(--pri); font-weight: 800; letter-spacing: .14em; font-size: 13px; text-transform: uppercase; }
+  h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; margin: 14px 0 18px; font-weight: 900; }
+  .lead { color: var(--text2); font-size: 19px; max-width: 680px; margin: 0 auto 32px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+  .btn-pri { background: var(--pri); color: #fff; box-shadow: 0 8px 30px rgba(255,87,34,.35); }
+  .btn-pri:hover { filter: brightness(1.08); }
+  .btn-sec { border: 1px solid var(--border); background: var(--card); margin-left: 10px; }
+  .meta { color: var(--text2); font-size: 13px; margin-top: 14px; }
+  .shot { margin: 48px auto 0; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0,0,0,.6); width: 100%; display: block; }
+  section { padding: 72px 0; }
+  h2 { font-size: 32px; font-weight: 900; margin-bottom: 8px; }
+  .sub { color: var(--text2); margin-bottom: 36px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+  .card h3 { font-size: 17px; margin-bottom: 6px; }
+  .card p { color: var(--text2); font-size: 14.5px; }
+  .card .ic { width: 36px; height: 36px; border-radius: 9px; background: rgba(255,87,34,.14); color: var(--pri); display: grid; place-items: center; font-size: 18px; margin-bottom: 12px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px; }
+  .gallery figure { margin: 0; }
+  .gallery img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
+  .gallery figcaption { color: var(--text2); font-size: 14px; margin-top: 8px; }
+  .principles li { list-style: none; padding: 14px 0 14px 34px; border-bottom: 1px solid var(--border); position: relative; color: var(--text2); }
+  .principles li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 900; }
+  .principles b { color: var(--text); }
+  .principles { padding: 0; }
+  .cta { text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 48px 24px; }
+  footer { color: var(--text2); font-size: 13px; text-align: center; padding: 40px 0 56px; }
+  @media (max-width: 560px) { nav { display: none; } .btn-sec { margin: 10px 0 0; } .gallery { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="icon.svg" alt="">CS2 Companion</a>
+    <nav>
+      <a href="#recursos">Recursos</a>
+      <a href="#telas">Telas</a>
+      <a href="#principios">Princípios</a>
+      <a href="https://github.com/otavio-bo/cs2-companion">GitHub</a>
+    </nav>
+  </header>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Grátis · Código aberto · Windows</div>
+    <h1>Seu centro de comando<br>para o Counter-Strike 2</h1>
+    <p class="lead">Configs de profissionais, gerador de miras, estatísticas das suas partidas, táticas por mapa e desempenho do PC, num app leve e sem dados inventados.</p>
+    <a class="btn btn-pri" href="https://github.com/otavio-bo/cs2-companion/releases/latest">⬇ Baixar para Windows</a>
+    <a class="btn btn-sec" href="https://github.com/otavio-bo/cs2-companion">Ver código no GitHub</a>
+    <div class="meta">Windows 10/11 64 bits · instalador de ~5 MB · não precisa de administrador</div>
+    <img class="shot" src="screenshots/dashboard.png" alt="Dashboard do CS2 Companion">
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="recursos">
+    <h2>Tudo num lugar só</h2>
+    <p class="sub">Oito módulos integrados, com os dados de onde vieram sempre à vista.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">👥</div><h3>Configs de Pros</h3><p>Elencos do ranking oficial da Valve, busca, comparação lado a lado, favoritos, importação e exportação.</p></div>
+      <div class="card"><div class="ic">⌖</div><h3>Gerador de mira</h3><p>Prévia ao vivo em vários fundos, códigos de compartilhamento do jogo e aplicação no CS2 com confirmação.</p></div>
+      <div class="card"><div class="ic">📈</div><h3>Estatísticas</h3><p>K/D, ADR, HS% e vitórias por mapa, registradas pela integração oficial da Valve ou pela FACEIT.</p></div>
+      <div class="card"><div class="ic">🗺</div><h3>Mapas e táticas</h3><p>Callouts, utilitários e estratégias para os 7 mapas do Active Duty. Crie, edite e compartilhe com o time.</p></div>
+      <div class="card"><div class="ic">⚡</div><h3>Desempenho</h3><p>CPU, GPU, RAM, processos e inicialização. Medições de FPS reais com 1% low, antes e depois.</p></div>
+      <div class="card"><div class="ic">🎮</div><h3>Gaming Hub</h3><p>Seus jogos da Steam e da Epic num só lugar, com perfis de desempenho por jogo.</p></div>
+      <div class="card"><div class="ic">🔄</div><h3>Data Sync</h3><p>Cada fonte com status, última atualização, histórico de mudanças e selo de confiabilidade.</p></div>
+      <div class="card"><div class="ic">🏆</div><h3>Metas e conquistas</h3><p>Defina metas como "K/D 1,2 este mês" e acompanhe o progresso medido pelas suas partidas.</p></div>
+    </div>
+  </section>
+
+  <section id="telas">
+    <h2>Veja por dentro</h2>
+    <p class="sub">Telas reais do app, com dados reais.</p>
+    <div class="gallery">
+      <figure><img src="screenshots/pros.png" alt="" loading="lazy"><figcaption>Elencos do ranking oficial da Valve, com a fonte de cada dado</figcaption></figure>
+      <figure><img src="screenshots/crosshair.png" alt="" loading="lazy"><figcaption>Gerador de mira com prévia e código de compartilhamento</figcaption></figure>
+      <figure><img src="screenshots/optimizer.png" alt="" loading="lazy"><figcaption>Monitoramento do PC em tempo real</figcaption></figure>
+      <figure><img src="screenshots/maps.png" alt="" loading="lazy"><figcaption>Estratégias editáveis por mapa</figcaption></figure>
+      <figure><img src="screenshots/datasync.png" alt="" loading="lazy"><figcaption>Central Data Sync: de onde vem cada dado</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="principios">
+    <h2>Feito do jeito certo</h2>
+    <p class="sub">O que o app promete e o que ele nunca faz.</p>
+    <ul class="principles">
+      <li><b>Não mexe no jogo.</b> Nada lê nem escreve na memória do CS2; as partidas vêm da Game State Integration oficial da Valve e as configs são arquivos .cfg comuns.</li>
+      <li><b>Nada inventado.</b> Dados de exemplo levam o selo DEMONSTRATIVO e saem com um clique.</li>
+      <li><b>Sem scraping.</b> Só APIs oficiais, abertas ou autorizadas.</li>
+      <li><b>Você no controle.</b> Toda mudança no Windows ou no CS2 é explicada, pede confirmação e pode ser desfeita.</li>
+      <li><b>Sem promessa de FPS.</b> Ganhos só aparecem quando são medidos.</li>
+      <li><b>Suas chaves ficam com você.</b> Chaves de API ficam no Cofre de Credenciais do Windows, nunca no código.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="cta">
+      <h2>Pronto para jogar melhor?</h2>
+      <p class="sub">Grátis e de código aberto, sob a licença MIT.</p>
+      <a class="btn btn-pri" href="https://github.com/otavio-bo/cs2-companion/releases/latest">⬇ Baixar para Windows</a>
+    </div>
+  </section>
+</div>
+
+<footer>
+  CS2 Companion é um projeto independente, sem vínculo com a Valve Corporation. Counter-Strike é marca da Valve Corporation.
+</footer>
+</body>
+</html>
