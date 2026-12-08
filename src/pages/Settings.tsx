@@ -74,13 +74,14 @@ export default function SettingsPage() {
         <Card title="Atualizações" icon={<Download size={16} />}>
           <div className="stack">
             <label className="check"><Toggle on={settings['updates.auto_check'] !== false} label="Procurar atualizações" onChange={(v) => set('updates.auto_check', v)} /> Procurar novas versões ao abrir o app</label>
+            <label className="check"><Toggle on={settings['updates.auto_install'] !== false} label="Instalar sozinho" onChange={(v) => set('updates.auto_install', v)} /> Instalar sozinho (exceto com o CS2 aberto)</label>
             <p className="small muted">
               {upd.status.kind === 'checking' && 'Procurando…'}
               {upd.status.kind === 'none' && 'Você está na versão mais recente.'}
               {upd.status.kind === 'available' && `Versão ${upd.status.update.version} disponível.`}
               {upd.status.kind === 'downloading' && `Baixando a versão ${upd.status.version}…`}
               {upd.status.kind === 'error' && `Não foi possível verificar: ${upd.status.message}`}
-              {upd.status.kind === 'idle' && 'O app instala só atualizações assinadas pelo projeto, e sempre pede sua confirmação.'}
+              {upd.status.kind === 'idle' && 'O app instala só atualizações assinadas pelo projeto.'}
             </p>
             <div className="row">
               {upd.status.kind === 'available'

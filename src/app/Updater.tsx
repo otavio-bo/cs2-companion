@@ -5,6 +5,7 @@ import { check, type Update } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { Download, X } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
+import { api } from '@/services/api';
 import { Button, useUi } from '@/ui';
 
 type Status =
@@ -17,7 +18,7 @@ type Status =
 
 interface UpdaterCtx {
   status: Status;
-  checkNow: () => Promise<void>;
+  checkNow: () => Promise<Update | null>;
   install: () => Promise<void>;
 }
 
@@ -36,27 +37,21 @@ export function UpdaterProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const started = useRef(false);
 
-  const checkNow = useCallback(async () => {
-    if (!inTauri()) return;
+  const checkNow = useCallback(async (): Promise<Update | null> => {
+    if (!inTauri()) return null;
     setStatus({ kind: 'checking' });
     try {
       const update = await check();
       setStatus(update ? { kind: 'available', update } : { kind: 'none', at: new Date() });
-    } catch (e) {
-      setStatus({ kind: 'error', message: String(e) });
+      return update;
+    } catch {
+      setStatus({ kind: 'error', message: 'sem conexão com o GitHub agora. O app tenta de novo na próxima vez que abrir.' });
+      return null;
     }
   }, []);
 
-  const install = useCallback(async () => {
-    if (status.kind !== 'available') return;
-    const { update } = status;
-    const ok = await confirm({
-      title: `Instalar a versão ${update.version}?`,
-      body:
-        'O app baixa a atualização, fecha, instala e abre de novo sozinho. Seus dados, configs e estratégias continuam como estão.',
-      confirmLabel: 'Atualizar agora',
-    });
-    if (!ok) return;
+  /** Baixa, instala e reabre. O pacote só é aceito se a assinatura bater com a chave do projeto. */
+  const apply = useCallback(async (update: Update) => {
     let total = 0;
     let got = 0;
     setStatus({ kind: 'downloading', version: update.version, pct: null });
@@ -70,18 +65,36 @@ export function UpdaterProvider({ children }: { children: ReactNode }) {
       });
       await relaunch();
     } catch (e) {
-      setStatus({ kind: 'error', message: String(e) });
+      setStatus({ kind: 'available', update });
       toast('error', 'Não foi possível atualizar', String(e));
     }
-  }, [status, confirm, toast]);
+  }, [toast]);
 
-  // Verificação automática alguns segundos depois de abrir (configurável).
+  const install = useCallback(async () => {
+    if (status.kind !== 'available') return;
+    const { update } = status;
+    const ok = await confirm({
+      title: `Instalar a versão ${update.version}?`,
+      body: 'O app baixa a atualização, fecha, instala e abre de novo sozinho. Seus dados, configs e estratégias continuam como estão.',
+      confirmLabel: 'Atualizar agora',
+    });
+    if (ok) await apply(update);
+  }, [status, confirm, apply]);
+
+  // Ao abrir: procura versão nova e, se a instalação automática estiver ligada, instala sozinho.
+  // Com o CS2 aberto, não interrompe: só mostra o aviso e instala na próxima vez.
   useEffect(() => {
     if (!ready || started.current || settings['updates.auto_check'] === false) return;
     started.current = true;
-    const t = setTimeout(() => void checkNow(), 5000);
+    const t = setTimeout(async () => {
+      const update = await checkNow();
+      if (!update || settings['updates.auto_install'] === false) return;
+      const gameOpen = await api.cs2Running().catch(() => false);
+      if (gameOpen) return;
+      await apply(update);
+    }, 3000);
     return () => clearTimeout(t);
-  }, [ready, settings, checkNow]);
+  }, [ready, settings, checkNow, apply]);
 
   return <Ctx.Provider value={{ status, checkNow, install }}>{children}</Ctx.Provider>;
 }
@@ -95,8 +108,8 @@ export function UpdateBanner() {
       <div className="alert info update-banner">
         <Download size={16} />
         <div style={{ flex: 1 }}>
-          Baixando a versão {status.version}
-          {status.pct != null ? ` (${status.pct}%)` : ''}… o app vai reiniciar sozinho.
+          Atualizando para a versão {status.version}
+          {status.pct != null ? ` (${status.pct}%)` : ''}… o app vai fechar, instalar e abrir de novo sozinho.
         </div>
       </div>
     );

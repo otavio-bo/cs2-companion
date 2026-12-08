@@ -52,7 +52,7 @@
 ## Instalação
 1. Baixe `CS2 Companion_x.y.z_x64-setup.exe` na [página de releases](https://github.com/otavio-bo/cs2-companion/releases/latest).
 2. Execute. O app é instalado só para o seu usuário, sem pedir administrador.
-3. Pronto: a partir da 0.2.0, o app avisa quando há versão nova e se atualiza sozinho, com a sua confirmação.
+3. Pronto: a partir da 0.2.1, o app se atualiza sozinho ao abrir. Com o CS2 aberto, ele só avisa e deixa para a próxima vez.
 
 > O instalador ainda não tem assinatura digital, então o Windows SmartScreen pode mostrar um aviso.
 > Clique em **Mais informações → Executar assim mesmo**.

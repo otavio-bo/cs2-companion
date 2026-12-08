@@ -5,8 +5,8 @@ Há dois tipos de atualização. Escolha o mais leve que resolve.
 ## 1. Conteúdo (sem versão nova): map pool, callouts, modelos de estratégia
 Edite [`content/maps.json`](../content/maps.json) e faça push no branch `main`. Só isso.
 
-- Todo app instalado baixa esse arquivo pela fonte **Conteúdo do app (mapas)** do Data Sync:
-  ao abrir e a cada 12 horas. O usuário também pode clicar em **Sincronizar agora**.
+- Todo app instalado confere esse arquivo pela fonte **Conteúdo do app (mapas)** do Data Sync
+  toda vez que abre e a cada 12 horas. O usuário também pode clicar em **Sincronizar agora**.
 - Quando um mapa entra ou sai do Active Duty, o usuário recebe uma notificação.
 - O app só **adiciona** callouts e modelos que faltam e muda nome e status dos mapas.
   Nada que o usuário criou ou editou é apagado ou sobrescrito.
@@ -18,8 +18,8 @@ Formato (schema 1): `maps[]` com `id` (`de_…`), `display_name`, `active_duty`,
 e opcionalmente `callouts[] {name, area}` e `strategies[] {side, site, title, description, steps[]}`.
 
 ## 2. Código (versão nova com atualização automática)
-A partir da 0.2.0 o app procura versões novas ao abrir, mostra uma faixa com as novidades e,
-com a confirmação do usuário, baixa, instala e reabre sozinho.
+A partir da 0.2.1 o app procura versões novas ao abrir e, se achar, baixa, instala e reabre sozinho.
+Com o CS2 aberto, ou com "Instalar sozinho" desligado, ele só mostra a faixa e espera o clique.
 
 ### Chave de assinatura
 As atualizações são assinadas. O app só instala pacotes assinados com a chave do projeto.

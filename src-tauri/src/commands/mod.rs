@@ -99,7 +99,7 @@ pub fn validate_setting(key: &str, value: &Value) -> AppResult<()> {
             Some(1..=90) => Ok(()),
             _ => bad("A retenção deve ficar entre 1 e 90 dias."),
         },
-        "updates.auto_check" => match value.as_bool() {
+        "updates.auto_check" | "updates.auto_install" => match value.as_bool() {
             Some(_) => Ok(()),
             _ => bad("Use verdadeiro ou falso."),
         },
