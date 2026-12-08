@@ -11,3 +11,5 @@ graphify-out/
 release/
 .claude/
 *.log
+web/data/
+web/data-dev/

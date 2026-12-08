@@ -22,7 +22,7 @@
 | Módulo | O que faz |
 |---|---|
 | **Dashboard** | Widgets personalizáveis: desempenho, partidas recentes, hardware ao vivo, sua config do CS2 e notificações. |
-| **Configs de Pros** | Elencos do ranking oficial da Valve (VRS), busca, filtros, comparação, favoritos, importar e exportar. |
+| **Ranking de times** | Ranking oficial da Valve (VRS), verificado ao abrir o app e todo dia, com aviso quando sai uma edição nova. |
 | **Gerador de mira** | Prévia ao vivo, códigos `CSGO-…` de importação e exportação, biblioteca e aplicação no jogo com confirmação. |
 | **Partidas** | K/D, ADR, HS% e taxa de vitória por mapa e ao longo do tempo, via Game State Integration oficial ou FACEIT. |
 | **Mapas e táticas** | Ancient, Anubis, Cache, Dust II, Inferno, Mirage e Nuke: callouts, utilitários e estratégias editáveis e compartilháveis. O map pool se atualiza sozinho. |
@@ -40,6 +40,14 @@
     <td><img src="docs/screenshots/maps.png" alt="Mapas e táticas"></td>
   </tr>
 </table>
+
+## Site (análise de partidas pela demo)
+Em [`web/`](web/README.md) está a versão web: entre com a Steam, envie a demo (`.dem`) da partida e veja:
+- ADR, KAST, HS%, first kills, trocas, clutches 1v1 a 1v5, multikills, utilitária e Rating 1.0;
+- desempenho por mapa e por lado;
+- evolução e um relatório do que treinar.
+
+Tudo é calculado a partir dos eventos da demo, e nada é estimado.
 
 ## Princípios
 1. **Nada inventado.** Dados de exemplo levam o selo *DEMONSTRATIVO* e podem ser removidos com um clique.
