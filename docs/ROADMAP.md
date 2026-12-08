@@ -52,3 +52,10 @@ Reorganização justificada: a **Fase 9 (Data Sync)** tem a infraestrutura (tabe
 - Licença com o ProSettings (contato com Wloka Digital GmbH) ou só o feed comunitário.
 - Hospedagem do repositório do feed comunitário (conta GitHub do projeto).
 - Assinatura de código do instalador (certificado), para evitar o aviso do SmartScreen.
+
+## 0.2.0 (2026-12-08)
+- [x] Cache no Active Duty no lugar de Overpass (migração 0003 + `content/maps.json`)
+- [x] Fonte "Conteúdo do app": map pool, callouts e modelos atualizam sem reinstalar (testado: sincronizou do GitHub no app instalado)
+- [x] Atualização automática assinada: 0.2.0 instalada por cima da 0.1.0, checagem retorna "versão mais recente" a partir do `latest.json` da release
+- [ ] Testar o ciclo completo de download e instalação quando sair a 0.2.1
+- Como publicar: `docs/RELEASING.md`. Chave privada em `%USERPROFILE%\.tauri\` (fora do repositório; fazer backup)
