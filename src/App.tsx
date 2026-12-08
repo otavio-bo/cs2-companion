@@ -7,7 +7,7 @@ import { Alert, Button, Skeleton, UiProvider } from '@/ui';
 import { isTauri } from '@/native/runtime';
 
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
-const Pros = lazy(() => import('@/pages/Pros'));
+const Ranking = lazy(() => import('@/pages/Ranking'));
 const CrosshairPage = lazy(() => import('@/pages/Crosshair'));
 const Analytics = lazy(() => import('@/pages/Analytics'));
 const Maps = lazy(() => import('@/pages/Maps'));
@@ -51,7 +51,7 @@ function Gate() {
     <Routes>
       <Route element={<Layout />}>
         {([
-          ['/', Dashboard], ['/pros', Pros], ['/crosshair', CrosshairPage], ['/analytics', Analytics], ['/maps', Maps],
+          ['/', Dashboard], ['/ranking', Ranking], ['/pros', Ranking], ['/crosshair', CrosshairPage], ['/analytics', Analytics], ['/maps', Maps],
           ['/optimizer', Optimizer], ['/games', Games], ['/datasync', DataSync], ['/profile', Profile], ['/settings', SettingsPage], ['/help', Help],
         ] as const).map(([path, Page]) => (
           <Route key={path} path={path} element={<ErrorBoundary key={path}><Suspense fallback={<Loading />}><Page /></Suspense></ErrorBoundary>} />

@@ -59,3 +59,9 @@ Reorganização justificada: a **Fase 9 (Data Sync)** tem a infraestrutura (tabe
 - [x] Atualização automática assinada: 0.2.0 instalada por cima da 0.1.0, checagem retorna "versão mais recente" a partir do `latest.json` da release
 - [ ] Testar o ciclo completo de download e instalação quando sair a 0.2.1
 - Como publicar: `docs/RELEASING.md`. Chave privada em `%USERPROFILE%\.tauri\` (fora do repositório; fazer backup)
+
+## 0.2.2 (2026-12-08)
+- [x] A tela de configs de pros foi trocada pelo **Ranking de times** (pedido do usuário). Saíram o feed comunitário de configs,
+      a importação e exportação de configs e a aba "De profissionais" do gerador de mira (migração 0004)
+- [x] Ranking oficial da Valve conferido toda vez que o app abre e uma vez por dia, com notificação quando sai edição nova
+- HLTV não é usada: sem API pública e com bloqueio a acesso automatizado

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Activity, ArrowDown, ArrowUp, Bell, Cpu, Crosshair, Eye, EyeOff, Gauge, LayoutGrid, Map, Radio, RefreshCw, Settings2, Target, Trophy, Users,
+  Activity, ArrowDown, ArrowUp, Bell, Cpu, Crosshair, Eye, EyeOff, Gauge, LayoutGrid, Map, Medal, Radio, RefreshCw, Settings2, Target, Trophy, Users,
 } from 'lucide-react';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useApp } from '@/app/AppContext';
@@ -230,7 +230,7 @@ function LiveWidget() {
 function ShortcutsWidget() {
   const nav = useNavigate();
   const items: [string, string, ReactNode][] = [
-    ['/pros', 'Configs de pros', <Users size={16} />], ['/crosshair', 'Gerador de mira', <Crosshair size={16} />],
+    ['/ranking', 'Ranking de times', <Medal size={16} />], ['/crosshair', 'Gerador de mira', <Crosshair size={16} />],
     ['/maps', 'Táticas', <Map size={16} />], ['/optimizer', 'Desempenho', <Gauge size={16} />],
     ['/datasync', 'Data Sync', <RefreshCw size={16} />], ['/profile', 'Metas', <Target size={16} />],
   ];

@@ -1,3 +1,5 @@
+> **Atualização (0.2.2):** o app deixou de mostrar configs de jogadores e usa só o ranking oficial da Valve. As seções sobre configs abaixo ficam como registro da análise.
+
 # CS2 Companion — Viabilidade das Fontes Externas
 
 > Verificado em **2026-12-08** (Fase 1). Reavaliar na Fase 9, antes de implementar cada adaptador.

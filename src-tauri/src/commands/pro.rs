@@ -1,11 +1,10 @@
 //! Configs de profissionais, ranking oficial, exportação/importação e dados de demonstração.
 
-use rusqlite::{params, OptionalExtension};
+use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use super::{activity, S};
-use crate::datasync::adapters::community_feed::{self, FeedSettings};
+use super::S;
 use crate::db::Database;
 use crate::error::{AppError, AppResult};
 
@@ -119,104 +118,21 @@ pub fn community_repos(state: S<'_>) -> AppResult<Vec<Value>> {
         .collect())
 }
 
-// ───────────────────────────── Exportar / importar (formato do feed comunitário) ─────────────────────────────
-
-/// Exporta no formato do feed (schema 1), com a fonte de cada jogador. Pode virar um feed publicado.
-#[tauri::command(async)]
-pub fn pro_export(state: S<'_>, ids: Vec<i64>, path: String) -> AppResult<usize> {
-    if ids.is_empty() {
-        return Err(AppError::Invalid("selecione ao menos um jogador".into()));
-    }
-    let mut players = Vec::new();
-    for id in &ids {
-        let Some(p) = state.db.query_one_json(
-            "SELECT p.nickname, p.real_name, p.country_code, s.*, s.reliability AS s_rel
-             FROM pro_players p JOIN pro_player_settings s ON s.player_id = p.id WHERE p.id = ?1",
-            [id],
-        )?
-        else {
-            continue;
-        };
-        if p["sRel"] == "demo" {
-            continue; // dados de demonstração nunca saem do app
-        }
-        let gear = state.db.query_json("SELECT gear_type, product_name FROM pro_player_gear WHERE player_id = ?1", [id])?;
-        let gear: serde_json::Map<String, Value> =
-            gear.into_iter().map(|g| (g["gearType"].as_str().unwrap_or_default().to_string(), g["productName"].clone())).collect();
-        let res = match (p["resolutionW"].as_i64(), p["resolutionH"].as_i64()) {
-            (Some(w), Some(h)) => Value::String(format!("{w}x{h}")),
-            _ => Value::Null,
-        };
-        players.push(json!({
-            "nickname": p["nickname"], "real_name": p["realName"], "country": p["countryCode"],
-            "settings": {
-                "dpi": p["dpi"], "sensitivity": p["sensitivity"], "zoom_sensitivity": p["zoomSensitivity"],
-                "polling_rate_hz": p["pollingRateHz"], "resolution": res, "aspect_ratio": p["aspectRatio"],
-                "scaling_mode": p["scalingMode"], "refresh_rate_hz": p["refreshRateHz"], "crosshair_code": p["crosshairCode"],
-                "viewmodel": p["viewmodel"], "video": p["videoSettings"], "launch_options": p["launchOptions"],
-            },
-            "gear": gear,
-            "source": if p["sourceUrl"].is_string() { json!({ "url": p["sourceUrl"], "verified_at": p["verifiedAt"] }) } else { Value::Null },
-        }));
-    }
-    let n = players.len();
-    let doc = json!({ "schema": 1, "generator": "CS2 Companion", "exported_at": crate::util::now_iso(), "players": players });
-    std::fs::write(&path, serde_json::to_string_pretty(&doc)?)?;
-    activity(&state.db, "pro_export", json!({ "count": n }));
-    Ok(n)
-}
-
-#[derive(Serialize, Default)]
-#[serde(rename_all = "camelCase")]
-pub struct ImportResult {
-    imported: usize,
-    skipped: Vec<String>,
-}
-
-/// Importa um arquivo no formato do feed. O que vem de arquivo fica marcado como "informado por você"
-/// (reliability = user), mesmo que cite uma fonte: o app não verificou. Configs verificadas não são sobrescritas.
-#[tauri::command(async)]
-pub fn pro_import(state: S<'_>, path: String) -> AppResult<ImportResult> {
-    let text = std::fs::read_to_string(&path)?;
-    let feed = community_feed::parse(&text)?;
-    let mut out = ImportResult::default();
-    state.db.tx(|tx| {
-        for p in &feed.players {
-            let nick = p.nickname.trim();
-            if nick.is_empty() || nick.len() > 40 {
-                out.skipped.push(format!("{}: nickname inválido", p.nickname));
-                continue;
-            }
-            let existing: Option<(i64, Option<String>)> = tx
-                .query_row(
-                    "SELECT p.id, s.reliability FROM pro_players p LEFT JOIN pro_player_settings s ON s.player_id = p.id
-                     WHERE lower(p.nickname) = lower(?1) AND p.reliability <> 'demo' ORDER BY p.source_id = 'valve_vrs' DESC LIMIT 1",
-                    [nick],
-                    |r| Ok((r.get(0)?, r.get(1)?)),
-                )
-                .optional()?;
-            let src_url = p.source.as_ref().map(|s| s.url.clone()).filter(|u| u.starts_with("https://"));
-            let pid = match existing {
-                Some((_, Some(rel))) if rel == "verified" => {
-                    out.skipped.push(format!("{nick}: já tem config verificada por uma fonte"));
-                    continue;
-                }
-                Some((id, _)) => id,
-                None => {
-                    tx.execute(
-                        "INSERT INTO pro_players (nickname, real_name, country_code, source_url, reliability) VALUES (?1, ?2, ?3, ?4, 'user')",
-                        params![nick, p.real_name, p.country, src_url],
-                    )?;
-                    tx.last_insert_rowid()
-                }
-            };
-            write_settings(tx, pid, &p.settings, src_url.as_deref(), "user")?;
-            out.imported += 1;
-        }
-        Ok(())
-    })?;
-    activity(&state.db, "pro_import", json!({ "imported": out.imported, "skipped": out.skipped.len() }));
-    Ok(out)
+/// Configurações de um jogador (usado pelos dados de demonstração).
+#[derive(Debug, Default)]
+pub struct FeedSettings {
+    pub dpi: Option<i64>,
+    pub sensitivity: Option<f64>,
+    pub zoom_sensitivity: Option<f64>,
+    pub polling_rate_hz: Option<i64>,
+    pub resolution: Option<String>,
+    pub aspect_ratio: Option<String>,
+    pub scaling_mode: Option<String>,
+    pub refresh_rate_hz: Option<i64>,
+    pub crosshair_code: Option<String>,
+    pub viewmodel: Option<serde_json::Value>,
+    pub video: Option<serde_json::Value>,
+    pub launch_options: Option<String>,
 }
 
 fn write_settings(tx: &rusqlite::Transaction<'_>, pid: i64, s: &FeedSettings, src_url: Option<&str>, reliability: &str) -> AppResult<()> {

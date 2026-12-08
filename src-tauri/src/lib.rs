@@ -127,8 +127,6 @@ pub fn run() {
             c_pro::pro_detail,
             c_pro::rankings,
             c_pro::community_repos,
-            c_pro::pro_export,
-            c_pro::pro_import,
             c_pro::demo_load,
             c_pro::demo_clear,
             // partidas

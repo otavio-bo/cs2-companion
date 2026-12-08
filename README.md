@@ -5,7 +5,7 @@
 <h1 align="center">CS2 Companion</h1>
 
 <p align="center">
-  App desktop para Windows que reúne configs de profissionais, gerador de miras, estatísticas de partidas,
+  App desktop para Windows que reúne ranking oficial de times, gerador de miras, estatísticas de partidas,
   mapas e táticas e monitoramento de desempenho para Counter-Strike 2.
 </p>
 
@@ -32,7 +32,7 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/pros.png" alt="Configs de Pros"></td>
+    <td><img src="docs/screenshots/datasync.png" alt="Data Sync"></td>
     <td><img src="docs/screenshots/crosshair.png" alt="Gerador de mira"></td>
   </tr>
   <tr>
@@ -73,7 +73,6 @@ npm run tauri build   # instaladores NSIS e MSI
 ## Documentação
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Fontes de dados e termos de uso](docs/DATA_SOURCES.md)
-- [Feed comunitário de configs](docs/COMMUNITY_FEED.md): como publicar configs de pros com fonte citada
 - [Modelo de dados](docs/DATABASE.md)
 - [Build e distribuição](docs/BUILD.md)
 - [Como publicar atualizações](docs/RELEASING.md)

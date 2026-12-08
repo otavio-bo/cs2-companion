@@ -187,7 +187,7 @@ const ACHIEVEMENTS: &[(&str, &str, &str, &str)] = &[
     ("first_cfg", "Config aplicada", "Aplique uma configuração ao CS2 pelo app.", "SELECT count(*) >= 1 FROM applied_changes WHERE kind = 'cs2_cfg'"),
     ("crosshair_artist", "Mira própria", "Crie e salve uma mira.", "SELECT count(*) >= 1 FROM crosshairs WHERE origin = 'user'"),
     ("strategist", "Estrategista", "Crie uma estratégia própria.", "SELECT count(*) >= 1 FROM strategies WHERE origin = 'user'"),
-    ("scout", "Olheiro", "Favorite 5 jogadores profissionais.", "SELECT count(*) >= 5 FROM favorites WHERE entity_type = 'pro_player'"),
+    ("scout", "Olheiro", "Acompanhe o ranking oficial de times da Valve.", "SELECT count(*) >= 1 FROM team_rankings"),
     ("synced", "Sempre atualizado", "Conclua uma sincronização de dados com sucesso.", "SELECT count(*) >= 1 FROM sync_runs WHERE status = 'ok'"),
     ("measured", "Medido, não prometido", "Importe uma medição real de FPS.", "SELECT count(*) >= 1 FROM benchmarks"),
     ("goal_getter", "Meta batida", "Conclua uma meta.", "SELECT count(*) >= 1 FROM goals WHERE status = 'achieved'"),

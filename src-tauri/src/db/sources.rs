@@ -70,12 +70,13 @@ mod tests {
     fn lists_seeded_sources_in_order() {
         let db = Database::open_in_memory().unwrap();
         let sources = db.with(|c| super::list(c)).unwrap();
-        assert_eq!(sources.len(), 10);
+        assert_eq!(sources.len(), 8);
         assert!(sources.iter().any(|s| s.id == "app_content" && s.enabled));
         assert_eq!(sources[0].availability, "available");
         assert_eq!(sources.last().unwrap().availability, "not_available");
-        let prosettings = sources.iter().find(|s| s.id == "prosettings").unwrap();
-        assert_eq!(prosettings.availability, "requires_authorization");
-        assert!(!prosettings.enabled);
+        assert!(!sources.iter().any(|s| s.id == "prosettings" || s.id == "community_feed"));
+        let hltv = sources.iter().find(|s| s.id == "hltv").unwrap();
+        assert_eq!(hltv.availability, "not_available");
+        assert!(!hltv.enabled);
     }
 }

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Copy, Download, FileInput, RotateCcw, Save, Star, Trash2, Wand2 } from 'lucide-react';
 import { api } from '@/services/api';
 import { useAsync } from '@/hooks/useAsync';
-import { Async, Button, Card, Empty, Field, PageHeader, ReliabilityBadge, Segmented, SourceLine, Tabs, Toggle, useAction, useUi } from '@/ui';
+import { Async, Button, Card, Empty, Field, PageHeader, ReliabilityBadge, Segmented, Toggle, useAction, useUi } from '@/ui';
 import { ApplyCfgModal } from '@/cs2/ApplyCfgModal';
 import { buildCfg } from '@/cs2/cfg';
 import { DEFAULT_XHAIR, drawCrosshair, fromConvars, fromShareCode, PRESET_COLORS, rgbOf, STYLE_LABELS, toConvars, toShareCode, type Xhair } from '@/cs2/crosshair';
@@ -66,12 +66,10 @@ export default function CrosshairPage() {
   const [codeErr, setCodeErr] = useState<string | null>(null);
   const [name, setName] = useState('Minha mira');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [tab, setTab] = useState<'mine' | 'pros'>('mine');
   const [apply, setApply] = useState(false);
   const { toast, confirm } = useUi();
   const { busy, run } = useAction();
   const lib = useAsync(() => api.crosshairs(), []);
-  const pros = useAsync(() => api.crosshairsProCodes(), []);
   const set = <K extends keyof Xhair>(k: K, v: Xhair[K]) => setX((p) => ({ ...p, [k]: v }));
 
   const importCode = (c: string, label?: string) => {
@@ -102,7 +100,7 @@ export default function CrosshairPage() {
   return (
     <div className="page">
       <PageHeader eyebrow="Miras" title="Gerador de mira"
-        desc="Edite com prévia ao vivo, importe códigos do jogo ou de profissionais e aplique ao CS2 com confirmação."
+        desc="Edite com prévia ao vivo, importe códigos de mira do jogo e aplique ao CS2 com confirmação."
         actions={<>
           <Button icon={<Download size={15} />} loading={busy === 'game'} onClick={loadFromGame}>Carregar mira do jogo</Button>
           <Button icon={<RotateCcw size={15} />} onClick={() => { setX(DEFAULT_XHAIR); setEditingId(null); setName('Minha mira'); }}>Padrão</Button>
@@ -131,8 +129,8 @@ export default function CrosshairPage() {
               <p className="tiny muted">No CS2: Configurações → Jogo → Mira → “Compartilhar ou importar”.</p>
             </div>
           </Card>
-          <Card title="Biblioteca" right={<Tabs value={tab} onChange={setTab} tabs={[{ id: 'mine', label: 'Minhas' }, { id: 'pros', label: 'De profissionais' }]} />}>
-            {tab === 'mine' ? (
+          <Card title="Biblioteca">
+            {(
               <Async state={lib.state} reload={lib.reload}>
                 {(rows) => rows.length === 0 ? <Empty title="Nenhuma mira salva">Ajuste a mira e clique em “Salvar na biblioteca”.</Empty> : (
                   <div className="list">
@@ -147,22 +145,6 @@ export default function CrosshairPage() {
                         <Button size="sm" onClick={() => { setX({ ...DEFAULT_XHAIR, ...(r.params as Partial<Xhair>) }); setName(r.name); setEditingId(r.origin === 'user' || r.origin === 'imported' ? r.id : null); }}>Editar</Button>
                         <Button size="sm" iconOnly variant="ghost" aria-label="Favoritar" icon={<Star size={14} />} onClick={async () => { await api.toggleFavorite('crosshair', r.id); lib.reload(); }} />
                         {(r.origin === 'user' || r.origin === 'imported') && <Button size="sm" iconOnly variant="ghost" aria-label="Excluir" icon={<Trash2 size={14} />} onClick={() => del(r.id, r.name)} />}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Async>
-            ) : (
-              <Async state={pros.state} reload={pros.reload}>
-                {(rows) => rows.length === 0 ? <Empty title="Nenhuma mira de profissional disponível">Miras de pros aparecem quando um feed com fonte citada é conectado na Central Data Sync.</Empty> : (
-                  <div className="list">
-                    {rows.map((r) => (
-                      <div key={r.playerId} className="list-item">
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div className="strong">{r.nickname} <span className="muted small">{r.teamName ?? ''}</span></div>
-                          <SourceLine name={r.sourceName} url={r.sourceUrl} verifiedAt={r.verifiedAt} reliability={r.effectiveReliability} />
-                        </div>
-                        <Button size="sm" onClick={() => importCode(r.crosshairCode, `Mira de ${r.nickname}`)}>Usar</Button>
                       </div>
                     ))}
                   </div>

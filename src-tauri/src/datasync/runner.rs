@@ -145,8 +145,8 @@ pub fn start_scheduler(app: AppHandle, db: Database, http: Http) {
                             "SELECT id FROM data_sources
                              WHERE enabled = 1 AND availability IN ('available','requires_key') AND kind <> 'local'
                                AND (next_sync_at IS NULL OR next_sync_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now')
-                                    -- conteúdo do app (map pool) é conferido toda vez que o app abre
-                                    OR (?1 = 1 AND id = 'app_content'))",
+                                    -- map pool e ranking oficial são conferidos toda vez que o app abre
+                                    OR (?1 = 1 AND id IN ('app_content', 'valve_vrs')))",
                         )?;
                         let rows = stmt.query_map([first as i64], |r| r.get(0))?;
                         Ok(rows.collect::<Result<Vec<String>, _>>()?)

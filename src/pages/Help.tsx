@@ -6,7 +6,7 @@ import { Async, Card, Empty, ExtLink, PageHeader } from '@/ui';
 import { timeAgo } from '@/utils/format';
 
 const FAQ: [string, string][] = [
-  ['De onde vêm as configs dos profissionais?', 'Elencos e equipes vêm do ranking oficial que a Valve publica no GitHub. Configurações (sensibilidade, mira, resolução) só aparecem quando um feed comunitário com fonte citada é conectado, ou quando você importa um arquivo. Sites como HLTV e ProSettings não são usados porque não oferecem API ou proíbem coleta automatizada.'],
+  ['De onde vem o ranking de times?', 'Do Valve Regional Standings, o ranking oficial que a Valve publica no GitHub. O app confere se saiu edição nova toda vez que abre e uma vez por dia, e avisa quando sai. A HLTV não é usada porque não oferece API pública e bloqueia acesso automatizado.'],
   ['O que significam os selos?', 'Verificado: confirmado na fonte dentro do prazo da fonte. Desatualizado: o prazo passou sem nova confirmação. DEMONSTRATIVO: dado fictício para conhecer o app. Seu dado: informado ou importado por você.'],
   ['Como o app aplica configs ao CS2?', 'Grava somente o arquivo cs2companion.cfg na pasta de configs do jogo, depois de mostrar o conteúdo exato e pedir confirmação. No jogo, rode “exec cs2companion” no console, ou adicione ao autoexec pelo app. O arquivo anterior fica guardado e pode ser restaurado em Desempenho → Histórico.'],
   ['Como as partidas são registradas?', 'Pelo Game State Integration (GSI), recurso oficial da Valve: o app instala um arquivo na pasta do CS2 e recebe o estado da partida só em 127.0.0.1. Também é possível importar da FACEIT (com sua chave) ou registrar manualmente.'],

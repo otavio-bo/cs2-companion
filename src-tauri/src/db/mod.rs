@@ -19,6 +19,7 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = &[
     ("0001_initial", include_str!("../../migrations/0001_initial.sql")),
     ("0002_rankings_and_maps", include_str!("../../migrations/0002_rankings_and_maps.sql")),
     ("0003_map_pool_and_content", include_str!("../../migrations/0003_map_pool_and_content.sql")),
+    ("0004_ranking_only", include_str!("../../migrations/0004_ranking_only.sql")),
 ];
 
 /// Banco compartilhado entre comandos, agendador, GSI e monitor de hardware.

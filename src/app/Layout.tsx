@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { UpdateBanner } from '@/app/Updater';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  Activity, Bell, BookOpen, Crosshair, Cpu, Gamepad2, LayoutDashboard, Map, RefreshCw, Settings, Trophy, User, Users,
+  Activity, Bell, BookOpen, Crosshair, Cpu, Gamepad2, LayoutDashboard, Map, Medal, RefreshCw, Settings, Trophy, User,
 } from 'lucide-react';
 import { useApp } from './AppContext';
 import { api } from '@/services/api';
@@ -13,7 +13,7 @@ import type { Notification } from '@/types/models';
 const NAV = [
   { group: 'Principal', items: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/pros', label: 'Configs de Pros', icon: Users },
+    { to: '/ranking', label: 'Ranking de times', icon: Medal },
     { to: '/crosshair', label: 'Miras', icon: Crosshair },
     { to: '/analytics', label: 'Partidas', icon: Activity },
     { to: '/maps', label: 'Mapas e Táticas', icon: Map },

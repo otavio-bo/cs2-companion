@@ -87,10 +87,6 @@ pub fn validate_setting(key: &str, value: &Value) -> AppResult<()> {
     }
     let bad = |m: &str| Err(AppError::Invalid(m.into()));
     match key {
-        "datasync.community_feed_repo" => match value.as_str() {
-            Some(r) if crate::datasync::adapters::community_feed::valid_repo(r) => Ok(()),
-            _ => bad("Use o formato dono/nome (ex.: minha-org/cs2-feed)."),
-        },
         "hardware.sample_interval_s" => match value.as_u64() {
             Some(1..=60) => Ok(()),
             _ => bad("O intervalo deve ficar entre 1 e 60 segundos."),
@@ -239,8 +235,6 @@ mod tests {
     fn settings_allowlist() {
         assert!(validate_setting("ui.theme", &json!("dark")).is_ok());
         assert!(validate_setting("secrets.steam", &json!("x")).is_err());
-        assert!(validate_setting("datasync.community_feed_repo", &json!("org/repo")).is_ok());
-        assert!(validate_setting("datasync.community_feed_repo", &json!("../etc")).is_err());
         assert!(validate_setting("hardware.sample_interval_s", &json!(0)).is_err());
     }
 

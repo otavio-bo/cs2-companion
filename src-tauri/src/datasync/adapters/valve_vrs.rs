@@ -97,6 +97,14 @@ impl SourceAdapter for ValveVrs {
             let run = ctx.run_id;
             ctx.db.tx(|tx| {
                 let mut rep = SyncReport::default();
+                let (new_edition, had_any): (bool, bool) = tx.query_row(
+                    "SELECT NOT EXISTS(SELECT 1 FROM team_rankings WHERE as_of = ?1), EXISTS(SELECT 1 FROM team_rankings)",
+                    [&as_of],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )?;
+                if new_edition && had_any {
+                    rep.highlights.insert(0, format!("Novo ranking da Valve (edição de {as_of}): 1º {}", rows[0].team));
+                }
                 // Um jogador pode aparecer em mais de um elenco no mesmo arquivo (ex.: stand-in);
                 // vale a primeira ocorrência, que é a equipe melhor colocada.
                 let mut seen = std::collections::HashSet::new();

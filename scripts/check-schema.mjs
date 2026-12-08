@@ -18,7 +18,7 @@ const one = (sql, ...p) => db.prepare(sql).get(...p);
 
 check('integrity_check', () => { if (one('PRAGMA integrity_check').integrity_check !== 'ok') throw new Error('integridade'); });
 check('foreign_key_check', () => { if (db.prepare('PRAGMA foreign_key_check').all().length) throw new Error('FK'); });
-check('10 fontes semeadas', () => { if (one('SELECT count(*) c FROM data_sources').c !== 10) throw new Error(); });
+check('8 fontes semeadas', () => { if (one('SELECT count(*) c FROM data_sources').c !== 8) throw new Error(); });
 check('8 mapas, 7 no Active Duty', () => { if (one('SELECT count(*) c FROM maps').c !== 8 || one('SELECT count(*) c FROM maps WHERE active_duty = 1').c !== 7) throw new Error(); });
 check('eDPI gerado', () => {
   db.exec("INSERT INTO pro_players (id,nickname,reliability) VALUES (1,'demo_player','demo')");

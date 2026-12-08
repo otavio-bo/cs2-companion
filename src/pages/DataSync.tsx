@@ -19,8 +19,6 @@ const STATUS_TONE = { ok: 'positive', error: 'danger', syncing: 'warning', needs
 
 function SourceCard({ s, onChange }: { s: SourceView; onChange: () => void }) {
   const { busy, run } = useAction();
-  const { settings, setSetting } = useApp();
-  const [repo, setRepo] = useState(String(settings['datasync.community_feed_repo'] ?? ''));
   const blocked = s.availability === 'requires_authorization' || s.availability === 'not_available';
   const sync = () => run('sync', () => api.syncNow(s.id), (r) => `${s.name}: ${r.itemsCreated} novo(s), ${r.itemsUpdated} atualizado(s), ${r.itemsUnchanged} sem mudança`).then(onChange);
   return (
@@ -41,14 +39,6 @@ function SourceCard({ s, onChange }: { s: SourceView; onChange: () => void }) {
           </div>
           {s.readiness && <Alert tone="warning">{s.readiness}</Alert>}
           {s.lastError && s.status === 'error' && <Alert tone="danger" title={`Falhou${s.consecutiveFailures > 1 ? ` ${s.consecutiveFailures}× seguidas` : ''}`}>{s.lastError}</Alert>}
-          {s.id === 'community_feed' && (
-            <Field label="Repositório do feed (dono/nome)" hint="Formato documentado em docs/COMMUNITY_FEED.md. Jogadores sem fonte citada são ignorados.">
-              <div className="row nowrap">
-                <input className="input mono" value={repo} placeholder="ex.: minha-org/cs2-pro-configs" onChange={(e) => setRepo(e.target.value)} />
-                <Button onClick={() => run('repo', () => setSetting('datasync.community_feed_repo', repo.trim()), 'Repositório salvo').then(onChange)} disabled={!repo.trim()}>Salvar</Button>
-              </div>
-            </Field>
-          )}
           {s.hasAdapter && (
             <div className="row">
               <label className="check"><Toggle on={s.enabled} label={`Ativar ${s.name}`} onChange={(v) => run('en', () => api.sourceUpdate(s.id, v), v ? 'Fonte ativada' : 'Fonte desativada').then(onChange)} /> Sincronização automática</label>

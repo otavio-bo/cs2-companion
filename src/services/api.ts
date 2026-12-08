@@ -80,8 +80,6 @@ export const api = {
   proDetail: (id: number) => call<M.ProDetail>('pro_detail', { id }),
   rankings: (limit = 30) => call<{ asOf: string | null; items: M.RankingRow[] }>('rankings', { limit }),
   communityRepos: () => call<M.CommunityRepo[]>('community_repos'),
-  proExport: (ids: number[], path: string) => call<number>('pro_export', { ids, path }),
-  proImport: (path: string) => call<{ imported: number; skipped: string[] }>('pro_import', { path }),
   demoLoad: () => call<void>('demo_load'),
   demoClear: () => call<void>('demo_clear'),
 
