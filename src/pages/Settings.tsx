@@ -1,4 +1,4 @@
-import { Archive, Bell, Cpu, FlaskConical, FolderOpen, HardDriveDownload, Info, RotateCcw } from 'lucide-react';
+import { Archive, Bell, Cpu, Download, FlaskConical, FolderOpen, HardDriveDownload, Info, RotateCcw } from 'lucide-react';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import { useApp } from '@/app/AppContext';
@@ -6,6 +6,7 @@ import { api } from '@/services/api';
 import { useAsync } from '@/hooks/useAsync';
 import { Alert, Async, Button, Card, Field, PageHeader, Toggle, useAction, useUi } from '@/ui';
 import { ChangesHistory } from './Optimizer';
+import { useUpdater } from '@/app/Updater';
 
 export default function SettingsPage() {
   const { settings, setSetting } = useApp();
@@ -14,6 +15,7 @@ export default function SettingsPage() {
   const { confirm, toast } = useUi();
   const set = (k: string, v: unknown) => setSetting(k, v).catch((e: Error) => toast('error', 'Não foi possível salvar', e.message));
   const demoLoaded = settings['ui.demo_loaded'] === true;
+  const upd = useUpdater();
 
   const backup = async () => {
     const path = await save({ defaultPath: `cs2-companion-backup-${new Date().toISOString().slice(0, 10)}.db`, filters: [{ name: 'Backup', extensions: ['db'] }] });
@@ -66,6 +68,24 @@ export default function SettingsPage() {
             <div className="row">
               <Button loading={busy === 'demo'} onClick={() => run('demo', () => api.demoLoad(), 'Dados demonstrativos carregados').then(() => set('ui.demo_loaded', true))}>{demoLoaded ? 'Recarregar' : 'Carregar'}</Button>
               <Button variant="danger" loading={busy === 'clear'} onClick={() => run('clear', () => api.demoClear(), 'Dados demonstrativos removidos').then(() => set('ui.demo_loaded', false))}>Remover todos</Button>
+            </div>
+          </div>
+        </Card>
+        <Card title="Atualizações" icon={<Download size={16} />}>
+          <div className="stack">
+            <label className="check"><Toggle on={settings['updates.auto_check'] !== false} label="Procurar atualizações" onChange={(v) => set('updates.auto_check', v)} /> Procurar novas versões ao abrir o app</label>
+            <p className="small muted">
+              {upd.status.kind === 'checking' && 'Procurando…'}
+              {upd.status.kind === 'none' && 'Você está na versão mais recente.'}
+              {upd.status.kind === 'available' && `Versão ${upd.status.update.version} disponível.`}
+              {upd.status.kind === 'downloading' && `Baixando a versão ${upd.status.version}…`}
+              {upd.status.kind === 'error' && `Não foi possível verificar: ${upd.status.message}`}
+              {upd.status.kind === 'idle' && 'O app instala só atualizações assinadas pelo projeto, e sempre pede sua confirmação.'}
+            </p>
+            <div className="row">
+              {upd.status.kind === 'available'
+                ? <Button variant="primary" icon={<Download size={14} />} onClick={() => void upd.install()}>Atualizar para {upd.status.update.version}</Button>
+                : <Button loading={upd.status.kind === 'checking'} disabled={upd.status.kind === 'downloading'} onClick={() => void upd.checkNow()}>Procurar agora</Button>}
             </div>
           </div>
         </Card>

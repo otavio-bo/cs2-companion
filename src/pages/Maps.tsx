@@ -4,7 +4,8 @@ import { open, save } from '@tauri-apps/plugin-dialog';
 import { api } from '@/services/api';
 import { useAsync } from '@/hooks/useAsync';
 import { Alert, Async, Button, Card, Empty, Field, Modal, PageHeader, Segmented, Tabs, useAction, useUi } from '@/ui';
-import type { Callout, Lineup, MapDetail, Strategy } from '@/types/models';
+import type { Callout, Lineup, MapDetail, MapRow, Strategy } from '@/types/models';
+import { useApp } from '@/app/AppContext';
 
 const UTIL_LABEL = { smoke: 'Smoke', flash: 'Flash', molotov: 'Molotov', he: 'HE' } as const;
 const UTIL_COLOR = { smoke: '#b0b7c9', flash: '#ffe066', molotov: '#ff7a3d', he: '#ff5252' } as const;
@@ -230,31 +231,47 @@ function MapView({ id, onBack }: { id: string; onBack: () => void }) {
   );
 }
 
+function MapCard({ m, onOpen }: { m: MapRow; onOpen: () => void }) {
+  return (
+    <button className="card accent" style={{ textAlign: 'left', cursor: 'pointer', opacity: m.activeDuty ? 1 : 0.75 }} onClick={onOpen}>
+      <div className="row between"><h3 style={{ fontSize: 20 }}>{m.displayName}</h3>{m.activeDuty ? <span className="chip">Active Duty</span> : <span className="chip">Fora do pool</span>}</div>
+      <div className="tiny muted mono" style={{ margin: '2px 0 14px' }}>{m.id}</div>
+      <div className="grid g3">
+        <div className="stat"><span className="stat-label">Táticas</span><span className="stat-value sm">{m.strategies}</span></div>
+        <div className="stat"><span className="stat-label">Lineups</span><span className="stat-value sm">{m.lineups}</span></div>
+        <div className="stat"><span className="stat-label">Callouts</span><span className="stat-value sm">{m.callouts}</span></div>
+      </div>
+    </button>
+  );
+}
+
 export default function Maps() {
   const [sel, setSel] = useState<string | null>(null);
-  const { state, reload } = useAsync(() => api.maps(), [sel]);
+  const { dataVersion } = useApp();
+  const { state, reload } = useAsync(() => api.maps(), [sel, dataVersion]);
   if (sel) return <MapView id={sel} onBack={() => setSel(null)} />;
   return (
     <div className="page">
       <PageHeader eyebrow="Mapas e táticas" title="Mapas e estratégias" desc="Callouts, lineups de utilitários e estratégias por mapa. Crie, edite e compartilhe as suas; os modelos do app servem de ponto de partida." />
       <Async state={state} reload={reload}>
-        {(maps) => (
-          <div className="grid g-auto">
-            {maps.map((m) => (
-              <button key={m.id} className="card accent" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setSel(m.id)}>
-                <div className="row between"><h3 style={{ fontSize: 20 }}>{m.displayName}</h3>{m.activeDuty ? <span className="chip">Active Duty</span> : null}</div>
-                <div className="tiny muted mono" style={{ margin: '2px 0 14px' }}>{m.id}</div>
-                <div className="grid g3">
-                  <div className="stat"><span className="stat-label">Táticas</span><span className="stat-value sm">{m.strategies}</span></div>
-                  <div className="stat"><span className="stat-label">Lineups</span><span className="stat-value sm">{m.lineups}</span></div>
-                  <div className="stat"><span className="stat-label">Callouts</span><span className="stat-value sm">{m.callouts}</span></div>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
+        {(maps) => {
+          const active = maps.filter((m) => m.activeDuty);
+          const others = maps.filter((m) => !m.activeDuty);
+          return (
+            <>
+              <div className="grid g-auto">{active.map((m) => <MapCard key={m.id} m={m} onOpen={() => setSel(m.id)} />)}</div>
+              {others.length > 0 && (
+                <>
+                  <h3 style={{ fontSize: 16, marginTop: 12 }}>Fora do map pool atual</h3>
+                  <p className="muted small" style={{ marginTop: -6 }}>Suas estratégias e callouts continuam guardados.</p>
+                  <div className="grid g-auto">{others.map((m) => <MapCard key={m.id} m={m} onOpen={() => setSel(m.id)} />)}</div>
+                </>
+              )}
+            </>
+          );
+        }}
       </Async>
-      <Alert tone="info">Modelos de estratégia do app são pontos de partida genéricos. Duplique para adaptar ao seu time.</Alert>
+      <Alert tone="info">O map pool é atualizado sozinho pela fonte "Conteúdo do app" no Data Sync. Modelos de estratégia do app são pontos de partida genéricos: duplique para adaptar ao seu time.</Alert>
     </div>
   );
 }

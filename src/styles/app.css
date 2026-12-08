@@ -256,3 +256,4 @@ button { font: inherit; color: inherit; }
 .compare-cell.better { color: var(--positive); }
 .link-btn { background: none; border: none; padding: 0; color: var(--primary); cursor: pointer; font: inherit; }
 .link-btn:hover { text-decoration: underline; }
+.update-banner { align-items: center; margin-bottom: 18px; }

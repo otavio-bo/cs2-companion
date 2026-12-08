@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, type ErrorInfo, type ReactNode } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from '@/app/AppContext';
+import { UpdaterProvider } from '@/app/Updater';
 import { Layout } from '@/app/Layout';
 import { Alert, Button, Skeleton, UiProvider } from '@/ui';
 import { isTauri } from '@/native/runtime';
@@ -66,7 +67,9 @@ export function App() {
     <HashRouter>
       <UiProvider>
         <AppProvider>
-          <Gate />
+          <UpdaterProvider>
+            <Gate />
+          </UpdaterProvider>
         </AppProvider>
       </UiProvider>
     </HashRouter>

@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Permissões mínimas da janela principal. A UI fala com comandos próprios do app; diálogos de arquivo e abertura de links/URLs externos passam pelos plugins oficiais.",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "dialog:allow-open",
@@ -11,8 +13,17 @@
     "dialog:allow-message",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://*" }, { "url": "steam://*" }]
+      "allow": [
+        {
+          "url": "https://*"
+        },
+        {
+          "url": "steam://*"
+        }
+      ]
     },
-    "opener:allow-reveal-item-in-dir"
+    "opener:allow-reveal-item-in-dir",
+    "updater:default",
+    "process:allow-restart"
   ]
 }

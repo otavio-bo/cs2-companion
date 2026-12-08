@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-08",
+  "note": "Map pool do Active Duty. Cache substituiu Overpass em julho de 2026.",
+  "source_url": "https://en.wikipedia.org/wiki/List_of_competitive_Counter-Strike_maps",
+  "maps": [
+    {
+      "id": "de_ancient",
+      "display_name": "Ancient",
+      "active_duty": true
+    },
+    {
+      "id": "de_anubis",
+      "display_name": "Anubis",
+      "active_duty": true
+    },
+    {
+      "id": "de_dust2",
+      "display_name": "Dust II",
+      "active_duty": true
+    },
+    {
+      "id": "de_inferno",
+      "display_name": "Inferno",
+      "active_duty": true
+    },
+    {
+      "id": "de_mirage",
+      "display_name": "Mirage",
+      "active_duty": true
+    },
+    {
+      "id": "de_nuke",
+      "display_name": "Nuke",
+      "active_duty": true
+    },
+    {
+      "id": "de_cache",
+      "display_name": "Cache",
+      "active_duty": true,
+      "callouts": [
+        {
+          "name": "T Spawn",
+          "area": "T"
+        },
+        {
+          "name": "T Ramp",
+          "area": "T"
+        },
+        {
+          "name": "A Main",
+          "area": "A"
+        },
+        {
+          "name": "Squeaky",
+          "area": "A"
+        },
+        {
+          "name": "Forklift",
+          "area": "A"
+        },
+        {
+          "name": "Quad",
+          "area": "A"
+        },
+        {
+          "name": "Truck",
+          "area": "A"
+        },
+        {
+          "name": "Default A",
+          "area": "A"
+        },
+        {
+          "name": "Headshot",
+          "area": "A"
+        },
+        {
+          "name": "Highway",
+          "area": "A"
+        },
+        {
+          "name": "Mid",
+          "area": "Mid"
+        },
+        {
+          "name": "Garage",
+          "area": "Mid"
+        },
+        {
+          "name": "White Box",
+          "area": "Mid"
+        },
+        {
+          "name": "Z Connector",
+          "area": "Mid"
+        },
+        {
+          "name": "Vent",
+          "area": "Mid"
+        },
+        {
+          "name": "B Main",
+          "area": "B"
+        },
+        {
+          "name": "B Site",
+          "area": "B"
+        },
+        {
+          "name": "Heaven",
+          "area": "B"
+        },
+        {
+          "name": "Checkers",
+          "area": "B"
+        },
+        {
+          "name": "Sunroom",
+          "area": "B"
+        },
+        {
+          "name": "Boost",
+          "area": "B"
+        },
+        {
+          "name": "CT Spawn",
+          "area": "CT"
+        }
+      ],
+      "strategies": [
+        {
+          "side": "T",
+          "site": "A",
+          "title": "Modelo: execução no A",
+          "description": "Modelo editável: entrada coordenada no bombsite A com utilitários de corte de visão e flash de entrada. Ajuste as granadas na aba Utilitários.",
+          "steps": [
+            "Juntar o time perto da entrada do A",
+            "Smokes nos ângulos de rotação",
+            "Flash de entrada e molotov no canto padrão",
+            "Entrada em dupla e trade",
+            "Plantar e posicionar para o pós-plant"
+          ]
+        },
+        {
+          "side": "T",
+          "site": "B",
+          "title": "Modelo: execução no B",
+          "description": "Modelo editável: entrada coordenada no bombsite B.",
+          "steps": [
+            "Controle da entrada do B",
+            "Smoke na rotação do CT",
+            "Flash de entrada",
+            "Entrada e trade",
+            "Plantar e cobrir o pós-plant"
+          ]
+        },
+        {
+          "side": "CT",
+          "site": null,
+          "title": "Modelo: defesa padrão 2-1-2",
+          "description": "Modelo editável de setup defensivo: dois no A, um no meio, dois no B, com rotação pelo meio.",
+          "steps": [
+            "Dois jogadores segurando o A",
+            "Um jogador controlando o meio",
+            "Dois jogadores no B",
+            "Guardar utilitários para retake",
+            "Comunicar e rotacionar pelo meio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de_overpass",
+      "display_name": "Overpass",
+      "active_duty": false
+    }
+  ]
+}

@@ -25,7 +25,7 @@
 | **Configs de Pros** | Elencos do ranking oficial da Valve (VRS), busca, filtros, comparação, favoritos, importar e exportar. |
 | **Gerador de mira** | Prévia ao vivo, códigos `CSGO-…` de importação e exportação, biblioteca e aplicação no jogo com confirmação. |
 | **Partidas** | K/D, ADR, HS% e taxa de vitória por mapa e ao longo do tempo, via Game State Integration oficial ou FACEIT. |
-| **Mapas e táticas** | Mirage, Inferno, Dust II, Ancient, Nuke, Anubis e Overpass: callouts, utilitários e estratégias editáveis e compartilháveis. |
+| **Mapas e táticas** | Ancient, Anubis, Cache, Dust II, Inferno, Mirage e Nuke: callouts, utilitários e estratégias editáveis e compartilháveis. O map pool se atualiza sozinho. |
 | **Desempenho** | CPU, GPU, RAM e temperaturas, processos, inicialização, perfis, medições de FPS (PresentMon/CapFrameX) e histórico. |
 | **Gaming Hub** | Jogos instalados da Steam e da Epic, com perfis por jogo. |
 | **Data Sync** | De onde vem cada dado, quando foi atualizado, o que mudou e qual a confiabilidade. |
@@ -52,6 +52,7 @@
 ## Instalação
 1. Baixe `CS2 Companion_x.y.z_x64-setup.exe` na [página de releases](https://github.com/otavio-bo/cs2-companion/releases/latest).
 2. Execute. O app é instalado só para o seu usuário, sem pedir administrador.
+3. Pronto: a partir da 0.2.0, o app avisa quando há versão nova e se atualiza sozinho, com a sua confirmação.
 
 > O instalador ainda não tem assinatura digital, então o Windows SmartScreen pode mostrar um aviso.
 > Clique em **Mais informações → Executar assim mesmo**.
@@ -75,6 +76,7 @@ npm run tauri build   # instaladores NSIS e MSI
 - [Feed comunitário de configs](docs/COMMUNITY_FEED.md): como publicar configs de pros com fonte citada
 - [Modelo de dados](docs/DATABASE.md)
 - [Build e distribuição](docs/BUILD.md)
+- [Como publicar atualizações](docs/RELEASING.md)
 - [Roadmap](docs/ROADMAP.md)
 
 ## Aviso legal

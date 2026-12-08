@@ -65,7 +65,7 @@ pub fn app_info(app: tauri::AppHandle, state: S<'_>) -> AppResult<AppInfo> {
 // ───────────────────────────── Configurações ─────────────────────────────
 
 /// Prefixos de chave que a UI pode gravar. Chaves de API nunca ficam aqui (vão para o Cofre do Windows).
-const SETTING_PREFIXES: &[&str] = &["ui.", "dashboard.", "datasync.", "hardware.", "faceit.", "notifications.", "analytics.", "cs2."];
+const SETTING_PREFIXES: &[&str] = &["ui.", "dashboard.", "datasync.", "hardware.", "faceit.", "notifications.", "analytics.", "cs2.", "updates."];
 
 #[tauri::command(async)]
 pub fn get_settings(state: S<'_>) -> AppResult<Map<String, Value>> {
@@ -98,6 +98,10 @@ pub fn validate_setting(key: &str, value: &Value) -> AppResult<()> {
         "hardware.retention_days" => match value.as_u64() {
             Some(1..=90) => Ok(()),
             _ => bad("A retenção deve ficar entre 1 e 90 dias."),
+        },
+        "updates.auto_check" => match value.as_bool() {
+            Some(_) => Ok(()),
+            _ => bad("Use verdadeiro ou falso."),
         },
         "cs2.gsi_port" => match value.as_u64() {
             Some(1024..=65535) => Ok(()),

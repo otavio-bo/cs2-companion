@@ -44,7 +44,7 @@ export function minutesLabel(m: number): string {
 
 export const MAP_NAMES: Record<string, string> = {
   de_mirage: 'Mirage', de_inferno: 'Inferno', de_dust2: 'Dust II', de_ancient: 'Ancient', de_nuke: 'Nuke',
-  de_anubis: 'Anubis', de_overpass: 'Overpass', de_vertigo: 'Vertigo', de_train: 'Train',
+  de_anubis: 'Anubis', de_cache: 'Cache', de_overpass: 'Overpass', de_vertigo: 'Vertigo', de_train: 'Train',
 };
 export const mapName = (id: string | null | undefined) => (id ? MAP_NAMES[id] ?? id.replace(/^de_/, '') : '—');
 

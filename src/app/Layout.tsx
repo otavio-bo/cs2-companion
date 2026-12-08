@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { UpdateBanner } from '@/app/Updater';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity, Bell, BookOpen, Crosshair, Cpu, Gamepad2, LayoutDashboard, Map, RefreshCw, Settings, Trophy, User, Users,
@@ -127,6 +128,7 @@ export function Layout() {
           </button>
         </header>
         <main className="content">
+          <UpdateBanner />
           <Outlet />
         </main>
       </div>

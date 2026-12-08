@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "CS2 Companion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "identifier": "com.cs2companion.app",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -27,13 +27,37 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
     "category": "Game",
     "shortDescription": "Configs de pros, miras, estatísticas e otimização para CS2",
     "windows": {
-      "webviewInstallMode": { "type": "downloadBootstrapper" },
-      "nsis": { "installMode": "currentUser" }
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDJFQjExODBEQTY2RURBNzEKUldSeDJtNm1EUml4THRJcWt1UzRXMU1aTjBiY1NleXM1bll0cWhCM3czOWtyaXBWbnUrOGFlNDkK",
+      "endpoints": [
+        "https://github.com/otavio-bo/cs2-companion/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

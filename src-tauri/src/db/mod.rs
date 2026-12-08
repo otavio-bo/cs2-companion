@@ -18,6 +18,7 @@ use crate::util::camel;
 pub(crate) const MIGRATIONS: &[(&str, &str)] = &[
     ("0001_initial", include_str!("../../migrations/0001_initial.sql")),
     ("0002_rankings_and_maps", include_str!("../../migrations/0002_rankings_and_maps.sql")),
+    ("0003_map_pool_and_content", include_str!("../../migrations/0003_map_pool_and_content.sql")),
 ];
 
 /// Banco compartilhado entre comandos, agendador, GSI e monitor de hardware.
