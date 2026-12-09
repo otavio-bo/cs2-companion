@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "installedAt": "2026-12-09T17:35:13.251Z",
+  "files": {
+    "C:\\Users\\Usuario\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\fc35ae01-7f14-4d32-a691-cf015e5b5d14\\338582ec-c457-4f8b-bdb4-d11ce79f75b0\\scratch-2026-12-08-5af96a\\cs2-companion\\.claude\\settings.json": {
+      "plugins": [
+        "ruflo-mods@ruflo",
+        "ruflo-swarm@ruflo",
+        "ruflo-console@ruflo",
+        "ruflo-protector@ruflo"
+      ],
+      "marketplace": true,
+      "env": true,
+      "claudeInstalled": []
+    }
+  }
+}
