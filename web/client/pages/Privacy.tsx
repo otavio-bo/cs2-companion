@@ -1,9 +1,23 @@
 import { PageHeader } from '@/ui';
+import { MODE } from '../api';
 
 export function PrivacyPage() {
   return (
     <div className="page" style={{ maxWidth: 820 }}>
       <PageHeader eyebrow="Transparência" title="Privacidade e dados" />
+      {MODE === 'local' ? (
+      <div className="card pad-lg stack">
+        <section className="stack tight">
+          <h3>Tudo fica no seu computador</h3>
+          <ul className="stack tight muted" style={{ margin: 0, paddingLeft: 18 }}>
+            <li>A demo é lida pelo seu navegador e <strong>nunca é enviada</strong> a nenhum servidor.</li>
+            <li>As estatísticas ficam salvas só neste navegador (IndexedDB). Você pode apagar tudo na página do seu desempenho.</li>
+            <li>Sem conta, sem cookies e sem rastreadores.</li>
+            <li>A única conexão externa é para baixar o ranking oficial da Valve no GitHub.</li>
+          </ul>
+        </section>
+      </div>
+      ) : (
       <div className="card pad-lg stack">
         <section className="stack tight">
           <h3>O que o site guarda</h3>
@@ -27,6 +41,7 @@ export function PrivacyPage() {
           <p className="muted">Demos enviadas pelos usuários, ranking oficial da Valve (GitHub) e, se configurada, a Steam Web API para nome e avatar. O site não faz scraping e não é afiliado à Valve.</p>
         </section>
       </div>
+      )}
     </div>
   );
 }

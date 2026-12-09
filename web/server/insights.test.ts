@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { PlayerStats } from './analyze.ts';
-import { applyFilters, byMap, report, totals, type PlayerMatchRow } from './insights.ts';
+import type { PlayerStats } from '../../src/demo/analyze.ts';
+import { applyFilters, byMap, report, totals, type PlayerMatchRow } from '../../src/demo/insights.ts';
 
 function stats(o: Partial<PlayerStats> = {}): PlayerStats {
   return {

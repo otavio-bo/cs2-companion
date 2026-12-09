@@ -18,6 +18,7 @@ WORKDIR /repo
 COPY --from=build /repo/content content
 COPY --from=build /repo/src-tauri/migrations src-tauri/migrations
 COPY --from=build /repo/web/package.json /repo/web/package-lock.json web/
+COPY --from=build /repo/src/demo src/demo
 COPY --from=build /repo/web/server web/server
 COPY --from=build /repo/web/dist web/dist
 RUN cd web && npm ci --omit=dev && mkdir -p /data && chown node:node /data

@@ -2,7 +2,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { MatchAnalysis, PlayerStats } from './analyze.ts';
+import type { MatchAnalysis, PlayerStats } from '../../src/demo/analyze.ts';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (

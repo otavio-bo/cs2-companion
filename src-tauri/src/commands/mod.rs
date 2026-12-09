@@ -3,6 +3,7 @@
 
 pub mod cs2;
 pub mod datasync;
+pub mod demos;
 pub mod maps;
 pub mod matches;
 pub mod optimizer;

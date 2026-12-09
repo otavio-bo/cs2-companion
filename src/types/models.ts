@@ -1,5 +1,6 @@
 // Formas dos dados devolvidos pelo núcleo (camelCase). Espelham as consultas em src-tauri/src/commands.
 import type { DataSource, Reliability } from './datasync';
+import type { MatchAnalysis } from '@/demo/analyze.ts';
 
 export interface SteamAccount { steamId64: string; accountId: number; accountName: string; personaName: string; mostRecent: boolean; }
 export interface Cs2Install { installPath: string; cfgDir: string; exe: string; }
@@ -72,6 +73,14 @@ export interface MatchRow {
   durationS: number | null; result: 'win' | 'loss' | 'tie' | null; scoreOwn: number | null; scoreEnemy: number | null; kills: number | null; deaths: number | null;
   assists: number | null; damage: number | null; rounds: number | null; headshotKills: number | null; mvps: number | null; adr: number | null; hsPct: number | null;
   effectiveReliability: Reliability;
+}
+export interface DemoFile { path: string; name: string; size: number; modifiedAt: string | null; imported: boolean; }
+export interface DemoFolder { dir: string | null; files: DemoFile[]; }
+export interface MatchDetail {
+  id: number; mapName: string | null; playedAt: string; result: 'win' | 'loss' | 'tie' | null; scoreOwn: number | null; scoreEnemy: number | null;
+  gameMode: string | null; sourceName: string | null; effectiveReliability: Reliability;
+  /** Gravado na importação (só partidas vindas de demo). */
+  raw: { file: { name: string; size: number }; me: string; analysis: MatchAnalysis } | null;
 }
 export interface MatchFilter { source?: string | null; map?: string | null; from?: string | null; to?: string | null; includeDemo?: boolean; }
 export interface StatsSummary { matches: number; wins: number | null; losses: number | null; ties: number | null; kills: number | null; deaths: number | null; assists: number | null; mvps: number | null; demoMatches: number | null; kd: number | null; adr: number | null; hsPct: number | null; winRate: number | null; }

@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Upload as UploadIcon } from 'lucide-react';
 import { UiProvider } from '@/ui';
 import { initials } from '@/utils/format';
@@ -8,6 +8,7 @@ import '@/styles/tokens.css';
 import '@/styles/app.css';
 import './site.css';
 import { SessionProvider, SteamButton, useSession } from './session';
+import { MODE } from './api';
 import { Home } from './pages/Home';
 // Páginas com gráficos e tabelas grandes carregam sob demanda (a página inicial fica leve).
 const UploadPage = lazy(() => import('./pages/Upload').then((m) => ({ default: m.UploadPage })));
@@ -30,7 +31,7 @@ function Logo() {
 
 function ScrollTop() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]); // chaves: scrollTo devolve Promise em navegadores novos
   return null;
 }
 
@@ -50,11 +51,11 @@ function Shell() {
         <div style={{ marginLeft: 'auto' }} className="row nowrap">
           <Link to="/enviar" className="btn primary sm"><UploadIcon size={14} />Enviar demo</Link>
           {!loaded ? null : user ? (
-            <Link to={`/jogador/${user.steamid}`} className="user-chip" title="Meu perfil">
+            <Link to={`/jogador/${user.steamid}`} className="user-chip" title={MODE === 'local' ? 'Meu desempenho' : 'Meu perfil'}>
               {user.avatar ? <img src={user.avatar} alt="" /> : <span className="avatar">{initials(user.name)}</span>}
               <span className="ellipsis" style={{ maxWidth: 140 }}>{user.name}</span>
             </Link>
-          ) : <SteamButton label="Entrar" />}
+          ) : MODE === 'local' ? null : <SteamButton label="Entrar" />}
         </div>
       </header>
       <main className="site-main">
@@ -89,7 +90,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <UiProvider>
       <SessionProvider>
-        <BrowserRouter><Shell /></BrowserRouter>
+        {MODE === 'local' ? <HashRouter><Shell /></HashRouter> : <BrowserRouter><Shell /></BrowserRouter>}
       </SessionProvider>
     </UiProvider>
   </StrictMode>,

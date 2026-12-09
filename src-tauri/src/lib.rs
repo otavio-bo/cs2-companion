@@ -15,7 +15,7 @@ use std::time::Duration;
 
 use tauri::{Emitter, Manager};
 
-use commands::{cs2 as c_cs2, datasync as c_sync, maps as c_maps, matches as c_matches, optimizer as c_opt, pro as c_pro, profile as c_profile};
+use commands::{cs2 as c_cs2, datasync as c_sync, demos as c_demos, maps as c_maps, matches as c_matches, optimizer as c_opt, pro as c_pro, profile as c_profile};
 use db::{settings, Database};
 use native::hardware::HwMonitor;
 
@@ -134,6 +134,10 @@ pub fn run() {
             c_matches::matches_stats,
             c_matches::match_add_manual,
             c_matches::match_delete,
+            c_demos::demo_list,
+            c_demos::demo_read,
+            c_demos::demo_import,
+            c_demos::match_detail,
             // mapas
             c_maps::maps_list,
             c_maps::map_detail,

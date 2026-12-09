@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Copy, ShieldCheck, Trash2 } from 'lucide-react';
+import { Copy, ShieldCheck, Trash2, UserCheck } from 'lucide-react';
 import { Alert, Async, Button, Card, PageHeader, Tabs, useAction, useUi } from '@/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { formatDateTime, mapName, num } from '@/utils/format';
-import { api, TYPE_LABEL, type Match, type PlayerStats } from '../api';
+import { api, MODE, TYPE_LABEL, type Match, type PlayerStats } from '../api';
 import { useSession } from '../session';
 
 type Tab = 'placar' | 'rounds' | 'abates' | 'utilitaria' | 'lados';
@@ -66,7 +66,7 @@ export function MatchPage() {
   const [sp] = useSearchParams();
   const { state, reload } = useAsync(() => api.match(id), [id]);
   const [tab, setTab] = useState<Tab>('placar');
-  const { user } = useSession();
+  const { user, refresh } = useSession();
   const { confirm, toast } = useUi();
   const { run } = useAction();
   const navigate = useNavigate();
@@ -84,10 +84,10 @@ export function MatchPage() {
               title={`${mapName(m.map)} · ${m.score_a} : ${m.score_b}`}
               desc={`${m.rounds} rounds · ${a.players.length} jogadores`}
               actions={<>
-                <Button icon={<Copy size={14} />} onClick={() => navigator.clipboard.writeText(location.href).then(() => toast('success', 'Link copiado'))}>Copiar link</Button>
-                {user && m.uploaded_by === user.steamid && (
+                {MODE === 'server' && <Button icon={<Copy size={14} />} onClick={() => navigator.clipboard.writeText(location.href).then(() => toast('success', 'Link copiado'))}>Copiar link</Button>}
+                {(MODE === 'local' || (user && m.uploaded_by === user.steamid)) && (
                   <Button variant="danger" icon={<Trash2 size={14} />} onClick={async () => {
-                    if (!(await confirm({ title: 'Apagar partida?', body: 'As estatísticas desta partida saem do site e dos perfis dos jogadores. Não dá para desfazer.', confirmLabel: 'Apagar', danger: true }))) return;
+                    if (!(await confirm({ title: 'Apagar partida?', body: MODE === 'local' ? 'As estatísticas desta partida saem deste navegador. Não dá para desfazer.' : 'As estatísticas desta partida saem do site e dos perfis dos jogadores. Não dá para desfazer.', confirmLabel: 'Apagar', danger: true }))) return;
                     const ok = await run('del', () => api.deleteMatch(m.id), 'Partida apagada');
                     if (ok) navigate('/');
                   }}>Apagar</Button>
@@ -95,6 +95,15 @@ export function MatchPage() {
               </>}
             />
             {a.warnings.map((w) => <Alert key={w} tone="warning">{w}</Alert>)}
+            {MODE === 'local' && api.setMe && !a.players.some((p) => p.steamid === user?.steamid) && (
+              <Card title="Qual destes é você?" icon={<UserCheck size={16} />} sub="usado para montar o seu desempenho ao longo das partidas">
+                <div className="row">
+                  {a.players.map((p) => (
+                    <Button key={p.steamid} size="sm" onClick={() => { api.setMe!(p.steamid); refresh(); toast('success', `Pronto: você é ${p.name}`); }}>{p.name}</Button>
+                  ))}
+                </div>
+              </Card>
+            )}
 
             <Card title="Rounds" sub="verde = Time 1 venceu · vermelho = Time 2 venceu">
               <div className="round-strip">
@@ -147,7 +156,7 @@ export function MatchPage() {
               <ShieldCheck size={14} style={{ color: 'var(--positive)', flex: 'none', marginTop: 3 }} />
               <span>
                 Fonte: demo oficial da partida ({m.server || 'servidor não informado'}). Análise: {m.parser}. Confiabilidade alta: cada número vem de um evento gravado na demo.
-                Rating 1.0 usa a fórmula pública da HLTV. Nomes com link têm perfil público no site.
+                Rating 1.0 usa a fórmula pública da HLTV. {MODE === 'local' ? 'Clique em um nome para ver o histórico desse jogador nas demos deste navegador.' : 'Nomes com link têm perfil público no site.'}
               </span>
             </div>
           </div>

@@ -11,8 +11,8 @@ import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
 import { Worker } from 'node:worker_threads';
 import type { Db } from './db.ts';
-import type { MatchAnalysis } from './analyze.ts';
-import { applyFilters, byMap, report, totals, type Filters } from './insights.ts';
+import type { MatchAnalysis } from '../../src/demo/analyze.ts';
+import { aggregatePlaces, applyFilters, byMap, report, totals, type Filters } from '../../src/demo/insights.ts';
 import * as steam from './steam.ts';
 import * as vrs from './vrs.ts';
 import { loadMaps } from './content.ts';
@@ -222,13 +222,4 @@ export async function buildApp(db: Db, cfg: Config) {
     });
   }
   return app;
-}
-
-function aggregatePlaces(stats: { killPlaces: Record<string, number>; deathPlaces: Record<string, number> }[]) {
-  const m = new Map<string, { place: string; kills: number; deaths: number }>();
-  for (const s of stats) {
-    for (const [p, n] of Object.entries(s.killPlaces)) { const e = m.get(p) ?? { place: p, kills: 0, deaths: 0 }; e.kills += n; m.set(p, e); }
-    for (const [p, n] of Object.entries(s.deathPlaces)) { const e = m.get(p) ?? { place: p, kills: 0, deaths: 0 }; e.deaths += n; m.set(p, e); }
-  }
-  return [...m.values()].sort((a, b) => b.kills + b.deaths - (a.kills + a.deaths)).slice(0, 15);
 }

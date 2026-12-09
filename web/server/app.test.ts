@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openDb } from './db.ts';
 import { buildApp } from './app.ts';
-import { analyze, type DemoEvents } from './analyze.ts';
+import { analyze, type DemoEvents } from '../../src/demo/analyze.ts';
 import { verify } from './steam.ts';
 import { parseCalloutSql, loadMaps } from './content.ts';
 import { latestFile, parseStandings } from './vrs.ts';

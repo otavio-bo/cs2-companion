@@ -68,6 +68,29 @@ docker run -d -p 8787:8787 -v cs2web:/data -e BASE_URL=https://seu-dominio.com c
 
 Na frente do servidor, coloque um proxy com HTTPS (Caddy, por exemplo: `seu-dominio.com { reverse_proxy localhost:8787 }`). Faça backup diário do volume `/data` (arquivo `site.db`).
 
+## Arquivo único (sem servidor)
+`npm run build:standalone` gera **`web/standalone/index.html`**: um único arquivo com o site inteiro.
+- **Como funciona:**
+  - a demo é lida **no navegador**, pelo demoparser2 compilado para WebAssembly;
+  - roda a mesma análise do site, em [`server/analyze.ts`](server/analyze.ts);
+  - as partidas ficam salvas no IndexedDB do navegador;
+  - não tem login, a demo não sai do computador e não precisa de servidor.
+- **Publicar:** arraste o arquivo para [app.netlify.com/drop](https://app.netlify.com/drop), ou use qualquer hospedagem estática (GitHub Pages, Cloudflare Pages).
+- **Diferenças para o site com servidor:**
+  - não tem perfis públicos nem links de partida para outras pessoas;
+  - o histórico fica só naquele navegador.
+- **O leitor WASM fica em `client/local/wasm/`.** Para atualizar a partir do [demoparser](https://github.com/LaihoE/demoparser), em `src/wasm`:
+  ```powershell
+  rustup target add wasm32-unknown-unknown
+  cargo build --release --target wasm32-unknown-unknown
+  wasm-bindgen --target web --out-dir <cs2-companion>/web/client/local/wasm target/wasm32-unknown-unknown/release/demoparser2.wasm
+  ```
+  A versão do `wasm-bindgen` precisa ser a mesma do `Cargo.lock` do demoparser.
+  Antes de compilar, aplique dois ajustes no clone do demoparser:
+  - `src/parser/src/parse_demo.rs` chama `std::time::Instant::now()` sempre (para medir tempo). No WASM isso trava com `RuntimeError: unreachable`. Troque por `prof.then(std::time::Instant::now)` (e `_prof` na primeira ocorrência) e use `.unwrap()` dentro dos `if prof`.
+  - `csgoproto/build.rs` e `parser/build.rs` precisam de `protoc` e de um `cargo run` aninhado. O `protobuf.rs` já vem gerado no repositório, então os dois podem virar `fn main() {}`.
+  Depois confira: a análise da mesma demo pelo WASM tem de sair idêntica à do servidor.
+
 ## Próximos passos (versão 2)
 - Sincronização automática das partidas da Valve. Usa o código de autenticação do histórico e a API `GetNextMatchSharingCode`. O download da demo depende do coordenador de jogo da Valve.
 - Partidas da FACEIT pela Data API oficial. O download de demos exige aprovação da FACEIT.

@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Activity, Brain, Crosshair, GitCompare, Map as MapIcon, MapPin, Settings, Swords, Upload } from 'lucide-react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Alert, Async, Button, Card, Empty, Field, Stat, Toggle, useAction, useUi } from '@/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { formatDay, initials, mapName, num } from '@/utils/format';
-import { api, TYPE_LABEL, type Player, type Totals } from '../api';
+import { api, MODE, TYPE_LABEL, type Player, type Totals } from '../api';
 import { LogoutButton, useSession } from '../session';
 
 const tip = { contentStyle: { background: '#1b1e2b', border: '1px solid #252938', borderRadius: 8, fontSize: 12 } };
@@ -49,10 +49,29 @@ function Comparison({ c }: { c: NonNullable<Player['report']['comparison']> }) {
   );
 }
 
+function LocalSettings() {
+  const { confirm } = useUi();
+  const { refresh } = useSession();
+  const { run } = useAction();
+  return (
+    <Card title="Seus dados neste navegador" icon={<Settings size={16} />}>
+      <p className="small muted">As partidas ficam salvas só neste navegador. Limpar os dados do site no navegador também apaga o histórico.</p>
+      <div className="row" style={{ marginTop: 10 }}>
+        <Button size="sm" variant="danger" onClick={async () => {
+          if (!(await confirm({ title: 'Apagar tudo?', body: 'Todas as partidas analisadas neste navegador serão apagadas. Não dá para desfazer.', confirmLabel: 'Apagar tudo', danger: true }))) return;
+          await run('del', () => api.deleteAccount(), 'Dados apagados');
+          refresh(); location.hash = '#/';
+        }}>Apagar todas as partidas</Button>
+      </div>
+    </Card>
+  );
+}
+
 function OwnerSettings({ p, reload }: { p: Player; reload: () => void }) {
   const { run } = useAction();
   const { confirm } = useUi();
   const { refresh } = useSession();
+  if (MODE === 'local') return <LocalSettings />;
   return (
     <Card title="Sua conta" icon={<Settings size={16} />}>
       <div className="stack">
@@ -83,6 +102,7 @@ export function PlayerPage() {
 
 function PlayerView({ p, reload }: { p: Player; reload: () => void }) {
   const t = p.totals;
+  const navigate = useNavigate();
   const chart = useMemo(() => [...p.matches].reverse().map((m, i) => ({ i: i + 1, dia: formatDay(m.playedAt), mapa: mapName(m.map), rating: m.rating1, adr: m.adr, kast: m.kastPct })), [p.matches]);
   const lobby = p.report.lobby;
   const clutchesTried = t.clutches.reduce((a, c) => a + c.attempts, 0);
@@ -91,7 +111,7 @@ function PlayerView({ p, reload }: { p: Player; reload: () => void }) {
       <div className="row" style={{ gap: 16 }}>
         {p.user.avatar ? <img src={p.user.avatar} alt="" className="avatar lg" style={{ objectFit: 'cover' }} /> : <span className="avatar lg">{initials(p.user.name)}</span>}
         <div>
-          <div className="eyebrow" style={{ color: 'var(--primary)', fontWeight: 700, letterSpacing: '0.16em', fontSize: 11, textTransform: 'uppercase' }}>Perfil {p.user.public ? 'público' : 'privado'}</div>
+          <div className="eyebrow" style={{ color: 'var(--primary)', fontWeight: 700, letterSpacing: '0.16em', fontSize: 11, textTransform: 'uppercase' }}>{MODE === 'local' ? 'Histórico neste navegador' : `Perfil ${p.user.public ? 'público' : 'privado'}`}</div>
           <h1 style={{ fontSize: 26, fontWeight: 800 }}>{p.user.name}</h1>
           <div className="small muted">{p.available.total} partida(s) analisada(s) · <a href={`https://steamcommunity.com/profiles/${p.user.steamid}`} target="_blank" rel="noreferrer">perfil Steam</a></div>
         </div>
@@ -210,7 +230,7 @@ function PlayerView({ p, reload }: { p: Player; reload: () => void }) {
                   <table className="table">
                     <thead><tr><th>Data</th><th>Mapa</th><th>Tipo</th><th>Resultado</th><th className="num">K/D/A</th><th className="num">ADR</th><th className="num">HS%</th><th className="num">KAST</th><th className="num">Rating</th></tr></thead>
                     <tbody>{p.matches.map((m) => (
-                      <tr key={m.id} className="clickable" onClick={() => (location.href = `/partida/${m.id}`)}>
+                      <tr key={m.id} className="clickable" onClick={() => navigate(`/partida/${m.id}`)}>
                         <td>{formatDay(m.playedAt)}</td><td><Link to={`/partida/${m.id}`}>{mapName(m.map)}</Link></td><td className="muted small">{TYPE_LABEL[m.type] ?? m.type}</td>
                         <td className={m.result === 'W' ? 'result-win' : m.result === 'L' ? 'result-loss' : 'result-tie'}>{m.result === 'W' ? 'Vitória' : m.result === 'L' ? 'Derrota' : 'Empate'}</td>
                         <td className="num">{m.kills}/{m.deaths}/{m.assists}</td><td className="num">{num(m.adr, 1)}</td><td className="num">{num(m.hsPct, 0)}%</td><td className="num">{num(m.kastPct, 0)}%</td>

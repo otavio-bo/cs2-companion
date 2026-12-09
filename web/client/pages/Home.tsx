@@ -3,7 +3,7 @@ import { Activity, Crosshair, FileVideo, LineChart, Map as MapIcon, ShieldCheck,
 import { Card } from '@/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { formatDay, mapName, num } from '@/utils/format';
-import { api, TYPE_LABEL } from '../api';
+import { api, MODE, TYPE_LABEL } from '../api';
 import { SteamButton, useSession } from '../session';
 
 const FEATURES = [
@@ -23,20 +23,26 @@ export function Home() {
         <div>
           <div className="eyebrow" style={{ color: 'var(--primary)', fontWeight: 700, letterSpacing: '0.16em', fontSize: 11, textTransform: 'uppercase' }}>Grátis · open source · sem anúncios</div>
           <h1 style={{ marginTop: 10 }}>Entenda <em>por que</em> você ganhou ou perdeu cada partida de CS2.</h1>
-          <p className="lead">Envie a demo (.dem) da partida e veja as suas estatísticas avançadas, as dos outros 9 jogadores e um relatório do que treinar. Tudo calculado a partir dos eventos gravados na demo: nada é estimado.</p>
+          <p className="lead">{MODE === 'local'
+            ? 'Abra a demo (.dem) da partida e veja as suas estatísticas avançadas, as dos outros 9 jogadores e um relatório do que treinar. A análise roda no seu navegador: a demo não sai do seu computador e não precisa de conta.'
+            : 'Envie a demo (.dem) da partida e veja as suas estatísticas avançadas, as dos outros 9 jogadores e um relatório do que treinar. Tudo calculado a partir dos eventos gravados na demo: nada é estimado.'}</p>
           <div className="row" style={{ marginTop: 22, gap: 10 }}>
-            <Link to="/enviar" className="btn primary" style={{ height: 40, padding: '0 18px' }}><Upload size={16} />Enviar uma demo</Link>
-            {user ? <Link to={`/jogador/${user.steamid}`} className="btn" style={{ height: 40 }}>Meu perfil</Link> : <SteamButton />}
+            <Link to="/enviar" className="btn primary" style={{ height: 40, padding: '0 18px' }}><Upload size={16} />{MODE === 'local' ? 'Analisar uma demo' : 'Enviar uma demo'}</Link>
+            {user ? <Link to={`/jogador/${user.steamid}`} className="btn" style={{ height: 40 }}>{MODE === 'local' ? 'Meu desempenho' : 'Meu perfil'}</Link> : MODE === 'local' ? null : <SteamButton />}
           </div>
           {stats.state.status === 'ok' && stats.state.data.matches > 0 && (
-            <p className="small muted" style={{ marginTop: 14 }}>{num(stats.state.data.matches)} partidas analisadas · {num(stats.state.data.users)} jogadores cadastrados</p>
+            <p className="small muted" style={{ marginTop: 14 }}>{num(stats.state.data.matches)} partidas analisadas{MODE === 'local' ? ' neste navegador' : ` · ${num(stats.state.data.users)} jogadores cadastrados`}</p>
           )}
         </div>
         <Card title="Como funciona" icon={<FileVideo size={16} />} className="accent">
           <ol className="stack" style={{ margin: 0, paddingLeft: 18 }}>
             <li><strong>Baixe a demo.</strong> <span className="muted">No CS2: Assistir → Suas partidas → baixar. O arquivo fica em <code>csgo/replays</code>. FACEIT: botão “Assistir demo” na sala da partida.</span></li>
-            <li><strong>Entre com a Steam</strong> <span className="muted">(login oficial: o site nunca vê a sua senha).</span></li>
-            <li><strong>Envie o arquivo .dem.</strong> <span className="muted">A análise leva alguns segundos; a demo é apagada depois, só as estatísticas ficam.</span></li>
+            {MODE === 'local' ? (
+              <li><strong>Abra o arquivo .dem aqui.</strong> <span className="muted">A análise leva alguns segundos e acontece no seu navegador. Só as estatísticas ficam salvas, neste navegador.</span></li>
+            ) : (<>
+              <li><strong>Entre com a Steam</strong> <span className="muted">(login oficial: o site nunca vê a sua senha).</span></li>
+              <li><strong>Envie o arquivo .dem.</strong> <span className="muted">A análise leva alguns segundos; a demo é apagada depois, só as estatísticas ficam.</span></li>
+            </>)}
           </ol>
         </Card>
       </section>
@@ -48,7 +54,7 @@ export function Home() {
       </div>
 
       <div className="grid g2">
-        <Card title="Partidas analisadas recentemente" icon={<Activity size={16} />} flush>
+        <Card title={MODE === 'local' ? 'Suas partidas analisadas' : 'Partidas analisadas recentemente'} icon={<Activity size={16} />} flush>
           {recent.state.status === 'ok' && recent.state.data.length > 0 ? (
             <div className="list">
               {recent.state.data.map((m) => (
@@ -60,13 +66,14 @@ export function Home() {
                 </Link>
               ))}
             </div>
-          ) : <div className="empty"><p>Nenhuma partida ainda. Seja o primeiro a enviar uma demo.</p></div>}
+          ) : <div className="empty"><p>{MODE === 'local' ? 'Nenhuma partida ainda. Abra a primeira demo.' : 'Nenhuma partida ainda. Seja o primeiro a enviar uma demo.'}</p></div>}
         </Card>
         <Card title="Dados reais e transparentes" icon={<ShieldCheck size={16} />}>
           <ul className="stack tight small" style={{ margin: 0, paddingLeft: 18 }}>
             <li>Os números saem dos eventos da demo oficial (mortes, dano, granadas, cegueira, fim de round).</li>
             <li>Rating mostrado é o <strong>HLTV Rating 1.0</strong>, cuja fórmula é pública. O Rating 2.0 nunca foi publicado, então não o imitamos.</li>
             <li>Comparações usam só os outros jogadores das suas próprias partidas, nunca médias inventadas.</li>
+            {MODE === 'local' && <li>Esta versão roda inteira no navegador: sem conta, sem servidor e sem enviar a demo.</li>}
             <li>Validado contra uma partida real com números conhecidos do csstats.gg (K/D/A, ADR, HS% e KAST).</li>
             <li>Código aberto no GitHub: qualquer pessoa pode conferir como cada número é calculado.</li>
           </ul>

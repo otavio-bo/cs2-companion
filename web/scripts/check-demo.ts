@@ -1,5 +1,5 @@
 import { extractEvents } from '../server/demo.ts';
-import { analyze } from '../server/analyze.ts';
+import { analyze } from '../../src/demo/analyze.ts';
 const t = Date.now();
 const ev = extractEvents(process.argv[2] ?? '');
 const a = analyze(ev);

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Activity, FlaskConical, Plug, Plus, Trash2 } from 'lucide-react';
+import { Activity, FileUp, FlaskConical, Plug, Plus, Trash2 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useApp } from '@/app/AppContext';
 import { api } from '@/services/api';
@@ -7,6 +7,8 @@ import { useAsync } from '@/hooks/useAsync';
 import { Alert, Async, Button, Card, Empty, Field, Modal, PageHeader, ReliabilityBadge, Stat, Toggle, useAction, useUi } from '@/ui';
 import { formatDateTime, formatDay, MAP_NAMES, mapName, num } from '@/utils/format';
 import type { MatchFilter } from '@/types/models';
+import { DemoImportModal } from './matches/DemoImport';
+import { MatchDetailDrawer } from './matches/MatchDetail';
 
 const tip = { contentStyle: { background: '#1b1e2b', border: '1px solid #252938', borderRadius: 8, fontSize: 12 } };
 const axis = { tick: { fill: '#9295a5', fontSize: 11 }, axisLine: false, tickLine: false } as const;
@@ -69,6 +71,8 @@ export default function Analytics() {
   const [period, setPeriod] = useState<keyof typeof PERIODS>('all');
   const [demo, setDemo] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [detail, setDetail] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   const { confirm } = useUi();
   const { run } = useAction();
@@ -87,12 +91,12 @@ export default function Analytics() {
   return (
     <div className="page">
       <PageHeader eyebrow="Partidas" title="Análise de partidas"
-        desc="Estatísticas calculadas só a partir das suas partidas registradas (GSI, FACEIT ou lançamento manual). Nada é estimado."
-        actions={<Button icon={<Plus size={15} />} onClick={() => setAdding(true)}>Registrar partida</Button>} />
+        desc="Estatísticas calculadas só a partir das suas partidas registradas (demos, GSI, FACEIT ou lançamento manual). Nada é estimado."
+        actions={<><Button variant="primary" icon={<FileUp size={15} />} onClick={() => setImporting(true)}>Importar demos</Button><Button icon={<Plus size={15} />} onClick={() => setAdding(true)}>Registrar partida</Button></>} />
       <GsiCard />
       <div className="row">
         <select className="select" style={{ width: 170 }} value={source} onChange={(e) => setSource(e.target.value)} aria-label="Origem">
-          <option value="">Todas as origens</option><option value="gsi">Jogo (GSI)</option><option value="faceit">FACEIT</option><option value="manual">Manual</option>
+          <option value="">Todas as origens</option><option value="demo">Demos</option><option value="gsi">Jogo (GSI)</option><option value="faceit">FACEIT</option><option value="manual">Manual</option>
         </select>
         <select className="select" style={{ width: 150 }} value={map} onChange={(e) => setMap(e.target.value)} aria-label="Mapa">
           <option value="">Todos os mapas</option>{Object.entries(MAP_NAMES).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
@@ -105,7 +109,7 @@ export default function Analytics() {
       {demo && <div className="demo-ribbon"><FlaskConical size={14} /> Dados demonstrativos incluídos: partidas fictícias entram nos números abaixo.</div>}
       <Async state={stats.state} reload={stats.reload}>
         {(s) => s.summary.matches === 0 ? (
-          <Card><Empty icon={<Activity size={22} />} title="Nenhuma partida neste filtro">Instale o GSI acima, conecte a FACEIT na Central Data Sync ou registre uma partida manualmente.</Empty></Card>
+          <Card><Empty icon={<Activity size={22} />} title="Nenhuma partida neste filtro">Importe as demos das suas partidas, instale o GSI acima, conecte a FACEIT na Central Data Sync ou registre uma partida manualmente.</Empty></Card>
         ) : (
           <>
             <div className="grid g4">
@@ -164,7 +168,7 @@ export default function Analytics() {
               <table className="table">
                 <thead><tr><th>Data</th><th>Mapa</th><th>Resultado</th><th className="num">K</th><th className="num">D</th><th className="num">A</th><th className="num">ADR</th><th className="num">HS</th><th>Origem</th><th /></tr></thead>
                 <tbody>{rows.map((m) => (
-                  <tr key={m.id}>
+                  <tr key={m.id} onClick={m.sourceId === 'demo' ? () => setDetail(m.id) : undefined} style={m.sourceId === 'demo' ? { cursor: 'pointer' } : undefined} title={m.sourceId === 'demo' ? 'Ver placar completo' : undefined}>
                     <td className="small muted">{formatDateTime(m.playedAt)}</td>
                     <td className="strong">{mapName(m.mapName)}</td>
                     <td className={`result-${m.result ?? 'tie'}`}>{m.result === 'win' ? 'V' : m.result === 'loss' ? 'D' : m.result === 'tie' ? 'E' : '—'} <span className="muted small">{m.scoreOwn != null ? `${m.scoreOwn}:${m.scoreEnemy}` : ''}</span></td>
@@ -172,7 +176,7 @@ export default function Analytics() {
                     <td className="num mono-num">{num(m.adr ?? (m.damage != null && m.rounds ? m.damage / m.rounds : null), 0)}</td>
                     <td className="num mono-num">{m.headshotKills ?? (m.hsPct != null ? `${num(m.hsPct)}%` : '—')}</td>
                     <td><div className="row nowrap small muted">{m.sourceName ?? 'Manual'} <ReliabilityBadge value={m.effectiveReliability} /></div></td>
-                    <td><Button size="sm" iconOnly variant="ghost" aria-label="Excluir partida" icon={<Trash2 size={14} />} onClick={() => del(m.id)} /></td>
+                    <td><Button size="sm" iconOnly variant="ghost" aria-label="Excluir partida" icon={<Trash2 size={14} />} onClick={(e) => { e.stopPropagation(); del(m.id); }} /></td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -181,6 +185,8 @@ export default function Analytics() {
         )}
       </Async>
       <Alert tone="info">Quando a fonte não informa um valor (ex.: dano em partidas antigas), ele fica fora da média em vez de virar zero.</Alert>
+      {importing && <DemoImportModal onClose={() => setImporting(false)} onImported={() => setTick((t) => t + 1)} />}
+      {detail != null && <MatchDetailDrawer id={detail} onClose={() => setDetail(null)} />}
       {adding && <AddMatchModal onClose={() => setAdding(false)} onSaved={() => setTick((t) => t + 1)} />}
     </div>
   );

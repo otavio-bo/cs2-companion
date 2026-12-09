@@ -65,3 +65,11 @@ Reorganização justificada: a **Fase 9 (Data Sync)** tem a infraestrutura (tabe
       a importação e exportação de configs e a aba "De profissionais" do gerador de mira (migração 0004)
 - [x] Ranking oficial da Valve conferido toda vez que o app abre e uma vez por dia, com notificação quando sai edição nova
 - HLTV não é usada: sem API pública e com bloqueio a acesso automatizado
+
+## Demos no app (2026-12-09)
+- [x] Motor de análise movido para `src/demo/` e compartilhado com o site (`web/`): `analyze.ts`, `extract.ts`, `insights.ts`, leitor WASM (`parser.worker.ts` + `wasm/`)
+- [x] Partidas → **Importar demos**: lista `game/csgo/replays`, lê o arquivo pelo núcleo (`demo_read` só aceita .dem com cabeçalho PBDEMS2), analisa na janela (WASM) e grava como partida `verified` da fonte `demo` (hash sha256 do arquivo, sem duplicar)
+- [x] Clique numa partida de demo: placar dos 10 jogadores (ADR, KAST, Rating 1.0), rounds, aberturas, trocas e clutches
+- [x] Testado no `tauri dev` pelo usuário; 44 testes Rust e 11 vitest passando
+- [ ] Importar sozinho a demo nova depois de cada partida (GSI avisa o fim da partida)
+- O WASM do demoparser tem um ajuste local (ver `web/README.md`, "Arquivo único")

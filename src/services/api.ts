@@ -88,6 +88,12 @@ export const api = {
   stats: (filter: M.MatchFilter) => call<M.Stats>('matches_stats', { filter }),
   matchAdd: (m: Record<string, unknown>) => call<number>('match_add_manual', { m }),
   matchDelete: (id: number) => call<void>('match_delete', { id }),
+  demoList: () => call<M.DemoFolder>('demo_list'),
+  /** Bytes da demo (o núcleo só aceita .dem com cabeçalho do CS2). */
+  demoRead: (path: string) => call<ArrayBuffer>('demo_read', { path }),
+  demoImport: (input: { sha256: string; me: string; path: string; rememberMe: boolean; analysis: unknown }) =>
+    call<{ id: number; duplicate: boolean }>('demo_import', { input }),
+  matchDetail: (id: number) => call<M.MatchDetail>('match_detail', { id }),
 
   // mapas
   maps: () => call<M.MapRow[]>('maps_list'),

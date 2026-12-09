@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { analyze, rating1, type DemoEvents, type Death } from './analyze.ts';
+import { analyze, rating1, type DemoEvents, type Death } from '../../src/demo/analyze.ts';
 
 // Dois times de 2: A = a1,a2 (CT no 1º round), B = b1,b2.
 const ID = { a1: '76561190000000001', a2: '76561190000000002', b1: '76561190000000003', b2: '76561190000000004' };
