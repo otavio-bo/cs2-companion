@@ -3,6 +3,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from '@/app/AppContext';
 import { UpdaterProvider } from '@/app/Updater';
 import { Layout } from '@/app/Layout';
+import { DemoWatcher } from '@/app/DemoWatcher';
 import { Alert, Button, Skeleton, UiProvider } from '@/ui';
 import { isTauri } from '@/native/runtime';
 
@@ -48,6 +49,8 @@ function Gate() {
   if (!ready) return <Loading />;
   if (isTauri() && profile && !profile.onboardedAt) return <Suspense fallback={<Loading />}><Onboarding /></Suspense>;
   return (
+    <>
+    {isTauri() && <DemoWatcher />}
     <Routes>
       <Route element={<Layout />}>
         {([
@@ -59,6 +62,7 @@ function Gate() {
         <Route path="*" element={<Suspense fallback={<Loading />}><Dashboard /></Suspense>} />
       </Route>
     </Routes>
+    </>
   );
 }
 

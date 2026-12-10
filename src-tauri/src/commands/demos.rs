@@ -121,6 +121,8 @@ pub struct DemoImport {
     path: PathBuf,
     /// Se o perfil ainda não tem conta Steam, grava esta.
     remember_me: Option<bool>,
+    /// Importada pela vigia da pasta de replays (gera notificação).
+    auto: Option<bool>,
     analysis: Value,
 }
 
@@ -145,6 +147,8 @@ impl FileMeta {
 pub struct ImportResult {
     id: i64,
     duplicate: bool,
+    /// Partida do GSI substituída por esta (mesma partida, agora com a análise completa).
+    replaced_gsi: Option<i64>,
 }
 
 fn int(v: &Value, k: &str) -> AppResult<i64> {
@@ -190,23 +194,47 @@ pub fn import(db: &Database, d: &DemoImport, file: &FileMeta) -> AppResult<Impor
             .query_row("SELECT id FROM matches WHERE source_id = 'demo' AND source_ref = ?1", [&d.sha256], |r| r.get::<_, i64>(0))
             .optional()?
         {
-            return Ok(ImportResult { id, duplicate: true });
+            return Ok(ImportResult { id, duplicate: true, replaced_gsi: None });
         }
+        // A mesma partida pode já ter vindo do GSI: mesmo mapa, placar e K/D do usuário. A demo traz a
+        // análise completa, então substitui a linha do GSI e herda a data real (a do arquivo é a do download).
+        let (kills, deaths) = (int(me, "kills")?, int(me, "deaths")?);
+        let gsi: Option<(i64, String)> = c
+            .query_row(
+                "SELECT id, played_at FROM matches WHERE source_id = 'gsi' AND map_name = ?1 AND score_own = ?2 AND score_enemy = ?3
+                   AND kills = ?4 AND deaths = ?5 AND played_at <= ?6 ORDER BY played_at DESC LIMIT 1",
+                params![map, own, enemy, kills, deaths, file.played_at],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        let played_at = gsi.as_ref().map_or(file.played_at.as_str(), |g| g.1.as_str());
         c.execute(
             "INSERT INTO matches (source_id, source_ref, content_hash, fetched_at, verified_at, map_name, game_mode, played_at,
                result, score_own, score_enemy, kills, deaths, assists, damage, rounds, headshot_kills, reliability, raw)
              VALUES ('demo', ?1, ?1, ?2, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, 'verified', ?15)",
             params![
-                d.sha256, now, map, mode, file.played_at, result, own, enemy,
-                int(me, "kills")?, int(me, "deaths")?, int(me, "assists")?, int(me, "damage")?, rounds, int(me, "headshots")?,
+                d.sha256, now, map, mode, played_at, result, own, enemy,
+                kills, deaths, int(me, "assists")?, int(me, "damage")?, rounds, int(me, "headshots")?,
                 raw.to_string()
             ],
         )?;
         let id = c.last_insert_rowid();
+        if let Some((gsi_id, _)) = &gsi {
+            c.execute("DELETE FROM matches WHERE id = ?1", [gsi_id])?;
+        }
+        if d.auto == Some(true) {
+            c.execute(
+                "INSERT INTO notifications (level, category, title, body, link) VALUES ('success', 'matches', ?1, ?2, '/analytics')",
+                params![
+                    format!("Demo importada: {} {own}:{enemy}", map.trim_start_matches("de_")),
+                    format!("{kills}/{deaths} · placar dos 10 jogadores, rounds e clutches em Partidas.")
+                ],
+            )?;
+        }
         if d.remember_me == Some(true) && d.me.len() == 17 && d.me.starts_with("7656119") {
             c.execute("UPDATE user_profile SET steam_id64 = ?1, updated_at = ?2 WHERE id = 1 AND steam_id64 IS NULL", params![d.me, now])?;
         }
-        Ok(ImportResult { id, duplicate: false })
+        Ok(ImportResult { id, duplicate: false, replaced_gsi: gsi.map(|g| g.0) })
     })
 }
 
@@ -247,6 +275,7 @@ mod tests {
             me: me.into(),
             path: PathBuf::from("match.dem"),
             remember_me: Some(true),
+            auto: None,
             analysis: json!({
                 "map": "de_mirage", "matchType": "valve",
                 "rounds": [{ "n": 1 }, { "n": 2 }, { "n": 3 }],
@@ -288,6 +317,30 @@ mod tests {
         assert!(!already_imported(&db, "match.dem", 124).unwrap());
         let p = db.query_one_json("SELECT steam_id64 FROM user_profile", []).unwrap().unwrap();
         assert_eq!(p["steamId64"], "76561190000000001");
+    }
+
+    #[test]
+    fn replaces_the_same_match_recorded_by_gsi() {
+        let db = Database::open_in_memory().unwrap();
+        db.with(|c| {
+            c.execute_batch(
+                "INSERT INTO matches (source_id, source_ref, verified_at, reliability, map_name, played_at, score_own, score_enemy, kills, deaths) VALUES
+                   ('gsi', 'x', '2026-11-20T19:00:00Z', 'verified', 'de_mirage', '2026-11-20T18:10:00Z', 1, 2, 5, 2),
+                   ('gsi', 'y', '2026-11-20T19:00:00Z', 'verified', 'de_mirage', '2026-11-19T18:10:00Z', 1, 2, 9, 9);",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+        let mut d = sample("76561190000000001");
+        d.auto = Some(true);
+        let r = import_s(&db, &d).unwrap();
+        assert!(r.replaced_gsi.is_some());
+        let rows = db.query_json("SELECT source_id, played_at FROM matches ORDER BY id", []).unwrap();
+        assert_eq!(rows.len(), 2, "a partida do GSI com o mesmo K/D sai; a outra fica");
+        let demo = rows.iter().find(|m| m["sourceId"] == "demo").unwrap();
+        assert_eq!(demo["playedAt"], "2026-11-20T18:10:00Z", "herda a data real do GSI");
+        let n = db.query_json("SELECT title FROM notifications WHERE category = 'matches'", []).unwrap();
+        assert_eq!(n.len(), 1);
     }
 
     #[test]

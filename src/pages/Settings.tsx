@@ -36,6 +36,7 @@ export default function SettingsPage() {
         <Card title="Dados e sincronização" icon={<Bell size={16} />}>
           <div className="stack">
             <label className="check"><Toggle on={settings['datasync.auto'] !== false} label="Sincronização automática" onChange={(v) => set('datasync.auto', v)} /> Sincronizar fontes automaticamente</label>
+            <label className="check"><Toggle on={settings['cs2.demo_auto_import'] !== false} label="Importar demos" onChange={(v) => set('cs2.demo_auto_import', v)} /> Importar sozinho as demos novas da pasta do CS2</label>
             <label className="check"><Toggle on={settings['notifications.sync_errors'] !== false} label="Avisar falhas" onChange={(v) => set('notifications.sync_errors', v)} /> Notificar falhas de sincronização</label>
           </div>
         </Card>

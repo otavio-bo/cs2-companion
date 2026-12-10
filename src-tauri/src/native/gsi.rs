@@ -95,6 +95,17 @@ pub fn start(app: AppHandle, db: Database, port: u16, token: String) -> Shared {
                 if let Some(saved) = process(&mut tracker, &v, &db) {
                     tracker.state.last_saved_match_id = Some(saved);
                     let _ = app.emit("gsi://match-saved", saved);
+                    // O CS2 não grava a demo sozinho: lembra de baixá-la para a análise completa.
+                    if crate::db::settings::get_bool(&db, "cs2.demo_auto_import", true) {
+                        let _ = db.with(|c| {
+                            c.execute(
+                                "INSERT INTO notifications (level, category, title, body, link) VALUES ('info', 'matches',
+                                   'Partida registrada', 'Para a análise completa, baixe a demo no CS2 (Assistir → Suas partidas). O app importa sozinho quando ela chegar.', '/analytics')",
+                                [],
+                            )?;
+                            Ok(())
+                        });
+                    }
                 }
                 tracker.state.connected = true;
                 tracker.state.last_update = Some(now_iso());

@@ -6,11 +6,11 @@ import { api } from '@/services/api';
 import { useAsync } from '@/hooks/useAsync';
 import { Alert, Async, Button, Empty, Modal, useUi } from '@/ui';
 import { formatDateTime } from '@/utils/format';
-import { analyzeDemo, sha256Hex } from '@/demo/run';
+import { importDemoFile, knownMe, type Me } from '@/demo/importer';
 import type { MatchAnalysis, PlayerStats } from '@/demo/analyze.ts';
 
 type Status = { kind: 'reading' | 'analyzing' | 'saving' } | { kind: 'done'; duplicate: boolean } | { kind: 'error'; message: string };
-interface Pick { analysis: MatchAnalysis; resolve: (r: { me: string; remember: boolean } | null) => void; }
+interface Pick { analysis: MatchAnalysis; resolve: (r: Me | null) => void; }
 
 const mb = (n: number) => `${(n / 1024 / 1024).toFixed(0)} MB`;
 const LABEL = { reading: 'Lendo…', analyzing: 'Analisando…', saving: 'Salvando…' } as const;
@@ -18,7 +18,7 @@ const LABEL = { reading: 'Lendo…', analyzing: 'Analisando…', saving: 'Salvan
 /** Pergunta qual dos 10 jogadores é o usuário (quando o perfil e as contas Steam não resolvem). */
 function WhoAmI({ pick, canRemember, onDone }: { pick: Pick; canRemember: boolean; onDone: () => void }) {
   const [remember, setRemember] = useState(true);
-  const answer = (r: { me: string; remember: boolean } | null) => { pick.resolve(r); onDone(); };
+  const answer = (r: Me | null) => { pick.resolve(r); onDone(); };
   const team = (t: 'A' | 'B') => pick.analysis.players.filter((p) => p.team === t);
   const col = (ps: PlayerStats[]) => (
     <div className="stack tight">{ps.map((p) => (
@@ -46,29 +46,21 @@ export function DemoImportModal({ onClose, onImported }: { onClose: () => void; 
   const set = (path: string, s: Status) => setStatus((x) => ({ ...x, [path]: s }));
 
   /** Conta do usuário: perfil, contas Steam deste PC ou escolha manual (lembrada durante a importação). */
-  const whoAmI = async (a: MatchAnalysis): Promise<{ me: string; remember: boolean } | null> => {
-    const ids = new Set(a.players.map((p) => p.steamid));
-    if (meCache.current && ids.has(meCache.current)) return { me: meCache.current, remember: false };
-    const [profile, cs2] = await Promise.all([api.profile().catch(() => null), api.cs2Status().catch(() => null)]);
-    const known = [profile?.steamId64, ...(cs2?.accounts ?? []).map((x) => x.steamId64)].find((id) => id && ids.has(id));
-    if (known) return { me: known, remember: !profile?.steamId64 };
+  const whoAmI = async (a: MatchAnalysis): Promise<Me | null> => {
+    if (meCache.current && a.players.some((p) => p.steamid === meCache.current)) return { me: meCache.current, remember: false };
+    const known = await knownMe(a);
+    if (known) return known;
+    const profile = await api.profile().catch(() => null);
     setCanRemember(!profile?.steamId64);
-    const r = await new Promise<{ me: string; remember: boolean } | null>((resolve) => setPick({ analysis: a, resolve }));
+    const r = await new Promise<Me | null>((resolve) => setPick({ analysis: a, resolve }));
     if (r) meCache.current = r.me;
     return r;
   };
 
   const importOne = async (path: string): Promise<boolean> => {
     try {
-      set(path, { kind: 'reading' });
-      const buf = await api.demoRead(path);
-      const sha256 = await sha256Hex(buf);
-      set(path, { kind: 'analyzing' });
-      const analysis = await analyzeDemo(buf);
-      const who = await whoAmI(analysis);
-      if (!who) { set(path, { kind: 'error', message: 'Pulada: jogador não escolhido.' }); return false; }
-      set(path, { kind: 'saving' });
-      const r = await api.demoImport({ sha256, me: who.me, path, rememberMe: who.remember, analysis });
+      const r = await importDemoFile(path, whoAmI, { onStage: (kind) => set(path, { kind }) });
+      if (!r) { set(path, { kind: 'error', message: 'Pulada: jogador não escolhido.' }); return false; }
       set(path, { kind: 'done', duplicate: r.duplicate });
       return !r.duplicate;
     } catch (e) {

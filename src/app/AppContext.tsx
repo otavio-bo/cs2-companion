@@ -15,6 +15,8 @@ interface AppCtx {
   refreshUnread: () => void;
   /** Incrementa quando a sincronização altera dados: telas usam como dependência para recarregar. */
   dataVersion: number;
+  /** Avisa as telas que dados mudaram fora da sincronização (ex.: demo importada em segundo plano). */
+  bumpData: () => void;
   ready: boolean;
 }
 
@@ -57,13 +59,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useTauriEvent<number>('gsi://match-saved', () => { setDataVersion((v) => v + 1); refreshUnread(); });
   useTauriEvent<string>('datasync://changed', () => { setDataVersion((v) => v + 1); refreshUnread(); });
 
+  const bumpData = useCallback(() => { setDataVersion((v) => v + 1); refreshUnread(); }, [refreshUnread]);
+
   const setSetting = useCallback(async (key: string, value: unknown) => {
     await api.setSetting(key, value);
     setSettings((s) => ({ ...s, [key]: value }));
   }, []);
 
   return (
-    <Ctx.Provider value={{ settings, setSetting, profile, reloadProfile, hw, live, unread, refreshUnread, dataVersion, ready }}>
+    <Ctx.Provider value={{ settings, setSetting, profile, reloadProfile, hw, live, unread, refreshUnread, dataVersion, bumpData, ready }}>
       {children}
     </Ctx.Provider>
   );
