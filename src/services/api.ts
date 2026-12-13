@@ -94,6 +94,7 @@ export const api = {
   demoImport: (input: { sha256: string; me: string; path: string; rememberMe: boolean; auto: boolean; analysis: unknown }) =>
     call<{ id: number; duplicate: boolean; replacedGsi: number | null }>('demo_import', { input }),
   matchDetail: (id: number) => call<M.MatchDetail>('match_detail', { id }),
+  demoHistory: (map: string | null, from: string | null) => call<M.DemoHistoryRow[]>('demo_history', { map, from }),
 
   // mapas
   maps: () => call<M.MapRow[]>('maps_list'),

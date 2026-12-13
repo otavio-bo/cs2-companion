@@ -73,7 +73,9 @@ export interface PlayerStats {
   rating1: number;
 }
 
-export interface RoundSummary { n: number; winner: Side; reason: string; winnerTeam: 'A' | 'B' | null }
+/** Um abate do round: `t` em segundos desde o fim do freezetime. */
+export interface FeedKill { t: number; attacker: string | null; victim: string; weapon: string; headshot: boolean; trade: boolean }
+export interface RoundSummary { n: number; winner: Side; reason: string; winnerTeam: 'A' | 'B' | null; feed?: FeedKill[] }
 
 export interface MatchAnalysis {
   map: string;
@@ -209,7 +211,8 @@ export function analyze(ev: DemoEvents): MatchAnalysis {
     const teamA = sideOfTeam(r, 'A');
     const winnerTeam: 'A' | 'B' | null = teamA === null ? null : end.winner === teamA ? 'A' : 'B';
     if (winnerTeam) score[winnerTeam]++;
-    rounds.push({ n: r, winner: end.winner, reason: end.reason, winnerTeam });
+    const feed: FeedKill[] = [];
+    rounds.push({ n: r, winner: end.winner, reason: end.reason, winnerTeam, feed });
 
     const alive = new Set(sides.keys());
     const dead = new Set<string>();
@@ -229,6 +232,8 @@ export function analyze(ev: DemoEvents): MatchAnalysis {
       if (d.victimPlace) victim.deathPlaces[d.victimPlace] = (victim.deathPlaces[d.victimPlace] ?? 0) + 1;
       dead.add(d.victim);
       alive.delete(d.victim);
+      const entry: FeedKill = { t: round2(Math.max(0, d.tick - freeze[r - 1]!) / ev.tickrate, 1), attacker: d.attacker && d.attacker !== d.victim ? d.attacker : null, victim: d.victim, weapon: d.weapon, headshot: d.headshot, trade: false };
+      feed.push(entry);
 
       const enemyKill = !!d.attacker && d.attacker !== d.victim && !!as && !!vs && as !== vs;
       if (d.attacker && d.attacker !== d.victim && as && vs && as === vs) P(d.attacker).teamKills++;
@@ -246,6 +251,7 @@ export function analyze(ev: DemoEvents): MatchAnalysis {
           if (prev.attacker === d.victim && d.tick - prev.tick <= tradeTicks && sides.get(prev.victim) === as) {
             if (!traded.has(prev.victim)) { traded.add(prev.victim); P(prev.victim).tradedDeaths++; }
             k.tradeKills++;
+            entry.trade = true;
             break;
           }
         }

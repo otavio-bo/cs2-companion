@@ -9,6 +9,7 @@ import { formatDateTime, formatDay, MAP_NAMES, mapName, num } from '@/utils/form
 import type { MatchFilter } from '@/types/models';
 import { DemoImportModal } from './matches/DemoImport';
 import { MatchDetailDrawer } from './matches/MatchDetail';
+import { DemoStats } from './matches/DemoStats';
 
 const tip = { contentStyle: { background: '#1b1e2b', border: '1px solid #252938', borderRadius: 8, fontSize: 12 } };
 const axis = { tick: { fill: '#9295a5', fontSize: 11 }, axisLine: false, tickLine: false } as const;
@@ -161,6 +162,7 @@ export default function Analytics() {
           </>
         )}
       </Async>
+      <DemoStats map={map || null} from={filter.from ?? null} version={dataVersion + tick} />
       <Async state={list.state} reload={list.reload}>
         {(rows) => rows.length > 0 && (
           <Card flush title="Partidas" sub={`${rows.length} mais recentes`}>

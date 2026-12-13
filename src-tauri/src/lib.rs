@@ -138,6 +138,7 @@ pub fn run() {
             c_demos::demo_read,
             c_demos::demo_import,
             c_demos::match_detail,
+            c_demos::demo_history,
             // mapas
             c_maps::maps_list,
             c_maps::map_detail,

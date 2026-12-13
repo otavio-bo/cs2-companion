@@ -71,5 +71,20 @@ Reorganização justificada: a **Fase 9 (Data Sync)** tem a infraestrutura (tabe
 - [x] Partidas → **Importar demos**: lista `game/csgo/replays`, lê o arquivo pelo núcleo (`demo_read` só aceita .dem com cabeçalho PBDEMS2), analisa na janela (WASM) e grava como partida `verified` da fonte `demo` (hash sha256 do arquivo, sem duplicar)
 - [x] Clique numa partida de demo: placar dos 10 jogadores (ADR, KAST, Rating 1.0), rounds, aberturas, trocas e clutches
 - [x] Testado no `tauri dev` pelo usuário; 44 testes Rust e 11 vitest passando
-- [ ] Importar sozinho a demo nova depois de cada partida (GSI avisa o fim da partida)
+- [x] Importar sozinho a demo nova depois de cada partida (vigia da pasta de replays; o GSI lembra de baixar a demo) — 0.3.0
 - O WASM do demoparser tem um ajuste local (ver `web/README.md`, "Arquivo único")
+
+## 0.3.0 (2026-12-10)
+- [x] Importação automática das demos, Rating CS2C por partida (`src/demo/rating.ts`), release publicada no GitHub
+- [ ] Confirmar no app instalado que a 0.2.2 atualizou sozinha para a 0.3.0
+
+## Histórico de demos e detalhes (2026-12-13)
+- [x] Partidas → **Desempenho nas demos**: evolução do Rating CS2C (com média móvel de 10), ADR, KAST e HS%;
+      mapas e lados (CT/TR); dicas automáticas (`insights.report`, comparando só com os jogadores das suas partidas);
+      comparação entre partidas ou contra a média das últimas 20; jogadores que se repetem nas suas partidas
+- [x] Detalhe da partida: linha do tempo dos rounds (feed de abates com tempo, troca e HS), áreas do mapa, armas (HS% por arma) e utilitária
+- [x] A análise guarda o feed de abates por round (`RoundSummary.feed`); importar de novo a mesma demo atualiza a análise ("Reanalisar demo")
+- [x] Pipeline de release: `.github/workflows/release.yml` publica ao enviar a tag `vX.Y.Z` (precisa dos secrets da chave; ver `docs/RELEASING.md`)
+- [ ] Cadastrar os secrets `TAURI_SIGNING_PRIVATE_KEY` e `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` no GitHub (só o dono do repositório)
+- [ ] Backup da chave de assinatura fora deste PC
+- A vigia de demos roda com a janela minimizada (o WebView2 não suspende janelas minimizadas). Fechar a janela encerra o app; não há bandeja.

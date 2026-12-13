@@ -6,6 +6,7 @@ import { Alert, Async, Drawer, Empty, ReliabilityBadge, Stat } from '@/ui';
 import { formatDateTime, mapName, num } from '@/utils/format';
 import type { PlayerStats } from '@/demo/analyze.ts';
 import { rateMatch, type PlayerRating } from '@/demo/rating';
+import { MatchExtras } from './MatchExtras';
 
 const TYPE = { valve: 'Valve (Premier/Competitivo)', faceit: 'FACEIT', outro: 'Outro servidor' } as const;
 
@@ -79,6 +80,7 @@ export function MatchDetailDrawer({ id, onClose }: { id: number; onClose: () => 
                     style={{ width: 22, textAlign: 'center', borderRadius: 4, padding: '2px 0', background: r.winnerTeam === myTeam ? 'rgb(0 230 118 / 0.18)' : 'rgb(255 82 82 / 0.18)' }}>{r.n}</span>
                 ))}
               </div>
+              <MatchExtras a={a} me={me} myTeam={myTeam} file={m.raw.file} onReanalyzed={reload} />
               {a.warnings.length > 0 && <Alert tone="warning">{a.warnings.join(' ')}</Alert>}
               <p className="small muted">Fonte: demo oficial da partida ({a.server}), lida pelo demoparser2. Rating 1.0 usa a fórmula pública da HLTV. O Rating CS2C é uma fórmula própria no estilo do Rating 3.0 (abates, dano, sobrevivência, KAST, multikills e impacto), comparando cada jogador com a média da partida; não é o rating oficial da HLTV. Nenhum número é estimado.</p>
             </div>

@@ -194,6 +194,8 @@ pub fn import(db: &Database, d: &DemoImport, file: &FileMeta) -> AppResult<Impor
             .query_row("SELECT id FROM matches WHERE source_id = 'demo' AND source_ref = ?1", [&d.sha256], |r| r.get::<_, i64>(0))
             .optional()?
         {
+            // Mesma demo de novo: guarda a análise atual (versões novas do app extraem mais dados, ex. o feed de abates).
+            c.execute("UPDATE matches SET raw = ?1 WHERE id = ?2", params![raw.to_string(), id])?;
             return Ok(ImportResult { id, duplicate: true, replaced_gsi: None });
         }
         // A mesma partida pode já ter vindo do GSI: mesmo mapa, placar e K/D do usuário. A demo traz a
@@ -265,6 +267,17 @@ pub fn match_detail(state: S<'_>, id: i64) -> AppResult<Value> {
     Ok(row)
 }
 
+/// Partidas importadas de demo com a análise completa, da mais antiga para a mais recente.
+#[tauri::command(async)]
+pub fn demo_history(state: S<'_>, map: Option<String>, from: Option<String>) -> AppResult<Vec<Value>> {
+    state.db.query_json(
+        "SELECT id, map_name, played_at, result, game_mode, raw FROM matches
+          WHERE source_id = 'demo' AND raw IS NOT NULL AND (?1 IS NULL OR map_name = ?1) AND (?2 IS NULL OR played_at >= ?2)
+          ORDER BY played_at ASC LIMIT 500",
+        params![map, from],
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -301,8 +314,13 @@ mod tests {
         let db = Database::open_in_memory().unwrap();
         let r = import_s(&db, &sample("76561190000000001")).unwrap();
         assert!(!r.duplicate);
-        let again = import_s(&db, &sample("76561190000000001")).unwrap();
+        let mut newer = sample("76561190000000001");
+        newer.analysis["server"] = json!("reanalisada");
+        let again = import_s(&db, &newer).unwrap();
         assert!(again.duplicate && again.id == r.id);
+        let h = db.query_json("SELECT raw FROM matches WHERE source_id = 'demo'", []).unwrap();
+        assert_eq!(h.len(), 1);
+        assert_eq!(h[0]["raw"]["analysis"]["server"], "reanalisada", "importar de novo guarda a análise nova");
         let m = db
             .query_one_json("SELECT result, score_own, score_enemy, kills, rounds, adr, effective_reliability FROM v_matches WHERE id = ?1", [r.id])
             .unwrap()

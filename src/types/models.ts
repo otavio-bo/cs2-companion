@@ -82,6 +82,11 @@ export interface MatchDetail {
   /** Gravado na importação (só partidas vindas de demo). */
   raw: { file: { name: string; size: number }; me: string; analysis: MatchAnalysis } | null;
 }
+/** Partida de demo com a análise completa (histórico para evolução, dicas e comparação). */
+export interface DemoHistoryRow {
+  id: number; mapName: string; playedAt: string; result: 'win' | 'loss' | 'tie' | null; gameMode: string | null;
+  raw: { file: { name: string; size: number }; me: string; analysis: MatchAnalysis };
+}
 export interface MatchFilter { source?: string | null; map?: string | null; from?: string | null; to?: string | null; includeDemo?: boolean; }
 export interface StatsSummary { matches: number; wins: number | null; losses: number | null; ties: number | null; kills: number | null; deaths: number | null; assists: number | null; mvps: number | null; demoMatches: number | null; kd: number | null; adr: number | null; hsPct: number | null; winRate: number | null; }
 export interface MapStat { mapName: string; matches: number; wins: number; decided: number; kd: number | null; adr: number | null; hsPct: number | null; }
