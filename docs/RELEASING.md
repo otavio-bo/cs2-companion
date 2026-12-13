@@ -28,7 +28,18 @@ As atualizações são assinadas. O app só instala pacotes assinados com a chav
 - **Faça backup da chave privada.** Sem ela, não é possível publicar atualizações automáticas
   para quem já instalou o app; os usuários teriam de baixar o instalador manualmente.
 
-### Passo a passo
+### Automático (GitHub Actions)
+1. Uma vez só: em **Settings → Secrets and variables → Actions** do repositório, cadastre
+   `TAURI_SIGNING_PRIVATE_KEY` (o conteúdo do arquivo da chave privada) e `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
+   (vazio se a chave não tem senha).
+2. Suba a versão em `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` e `src-tauri/tauri.conf.json`.
+3. Escreva as notas em `docs/release-notes/vX.Y.Z.md`.
+4. Commit, `git tag vX.Y.Z` e `git push origin main vX.Y.Z`.
+
+O workflow [`release.yml`](../.github/workflows/release.yml) confere versão, notas e chave, roda os testes,
+gera o build assinado e publica a release com o instalador, o `.sig`, o MSI e o `latest.json`.
+
+### Manual (sem GitHub Actions)
 1. Suba a versão em `package.json`, `src-tauri/Cargo.toml` e `src-tauri/tauri.conf.json`.
 2. Compile com a chave:
    ```powershell

@@ -1,0 +1,71 @@
+# Publica uma versão nova quando uma tag vX.Y.Z é enviada ao GitHub.
+# Gera o instalador assinado, o latest.json do atualizador e a release (marcada como a mais recente).
+#
+# Antes do primeiro uso, cadastre em Settings → Secrets and variables → Actions:
+#   TAURI_SIGNING_PRIVATE_KEY           conteúdo do arquivo %USERPROFILE%\.tauri\cs2-companion-updater.key
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  senha da chave (vazia se a chave não tem senha: crie o secret mesmo assim)
+# As notas da versão ficam em docs/release-notes/vX.Y.Z.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Confere versão, notas e chave
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          v=$(node -p "require('./package.json').version")
+          [ "v$v" = "$tag" ] || { echo "::error::package.json está em $v, mas a tag é $tag"; exit 1; }
+          grep -q "\"version\": \"$v\"" src-tauri/tauri.conf.json || { echo "::error::tauri.conf.json não está em $v"; exit 1; }
+          grep -q "^version = \"$v\"" src-tauri/Cargo.toml || { echo "::error::Cargo.toml não está em $v"; exit 1; }
+          [ -f "docs/release-notes/$tag.md" ] || { echo "::error::faltam as notas em docs/release-notes/$tag.md"; exit 1; }
+          [ -n "$KEY" ] || { echo "::error::secret TAURI_SIGNING_PRIVATE_KEY não cadastrado"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Testes
+        run: |
+          npm test
+          cargo test --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Build assinado
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run tauri build
+
+      - name: latest.json e release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"; v="${tag#v}"
+          nsis="src-tauri/target/release/bundle/nsis"
+          msi="src-tauri/target/release/bundle/msi"
+          node scripts/make-latest-json.mjs "$nsis" "docs/release-notes/$tag.md" latest.json
+          gh release create "$tag" --title "CS2 Companion $v" --notes-file "docs/release-notes/$tag.md" --latest \
+            "$nsis/CS2 Companion_${v}_x64-setup.exe" "$nsis/CS2 Companion_${v}_x64-setup.exe.sig" \
+            "$msi/CS2 Companion_${v}_x64_en-US.msi" latest.json
